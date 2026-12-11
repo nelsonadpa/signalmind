@@ -1,6 +1,6 @@
 # Guion de demo (3 minutos, en español)
 
-Preparación: abrir https://signalmind.vercel.app. Dejar el worker corriendo. Tener listos los lenses de Bitcoin y de terrenos de playa en El Salvador.
+Preparación: abrir https://signalmind-swart.vercel.app. Dejar el worker corriendo. Tener listos los lenses de Bitcoin y de terrenos de playa en El Salvador.
 
 ## 0:00 a 0:20 — El problema (20 s)
 "Para entender hacia dónde va un mercado hay que leer cientos de noticias, mirar gráficas en otras páginas y adivinar qué es hecho y qué es rumor. Cada persona lo hace a mano y nadie guarda la evidencia. SignalMind convierte una pregunta en un tablero de inteligencia que se actualiza solo."

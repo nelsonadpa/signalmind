@@ -6,7 +6,7 @@ SignalMind turns a question into a live research dashboard. You write a question
 
 Built solo at **Supabase Builder Day San Salvador, 10 Dec 2026**, in 90 minutes.
 
-- Live app: https://signalmind.vercel.app
+- Live app: https://signalmind-swart.vercel.app
 - Docs: [Architecture](docs/ARCHITECTURE.md) · [Data model](docs/DATA-MODEL.md) · [Roadmap](docs/ROADMAP.md) · [Demo script (ES)](docs/DEMO-SCRIPT.md)
 
 ## How it works
@@ -102,6 +102,7 @@ These rules are in the prompts, the schema and the UI.
 - Classification reads headlines only. A headline alone is often "undetermined".
 - pgvector is enabled, but no embeddings are generated.
 - No auth. Anyone can read lenses and submit a question.
+- GDELT was rate-limited from the venue network during the build. Current data comes from Google News RSS, Firecrawl, Hacker News, CoinGecko, World Bank and Wikimedia.
 - No Bayesian engine, no simulations, no MiroFish.
 
 ## Repo layout
