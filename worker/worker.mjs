@@ -9,6 +9,7 @@ const kc = (s) => { try { return execFileSync('security', ['find-generic-passwor
 const SUPABASE_URL = process.env.SUPABASE_URL || kc('signalmind-supabase-url');
 const ANON_KEY = process.env.SUPABASE_ANON_KEY || (await import('node:fs')).readFileSync(new URL('../web/config.js', import.meta.url), 'utf8').match(/key: '([^']+)'/)[1];
 const WORKER_TOKEN = process.env.SM_WORKER_TOKEN || kc('signalmind-worker-token');
+const OPENAI_KEY = process.env.OPENAI_API_KEY || kc('openai');
 const FIRECRAWL_KEY = process.env.FIRECRAWL_API_KEY || kc('firecrawl');
 if (!SUPABASE_URL || !WORKER_TOKEN) { console.error('Missing Supabase URL or worker token in Keychain'); process.exit(1); }
 const db = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false }, global: { headers: { 'x-sm-worker': WORKER_TOKEN } } });
@@ -131,6 +132,21 @@ async function gdeltTimeline(lens_id, q) {
   await saveIndicator(lens_id, { key: 'gdelt_volume', name: `Global media coverage: "${q}"`, measure: 'media_coverage', source: 'GDELT DOC 2.0', source_url: 'https://www.gdeltproject.org/', unit: 'articles / day', frequency: 'daily', coverage: 'Online news monitored by GDELT, 65+ languages', methodology: 'Count of monitored articles that match the query.', limitations: 'Coverage is not opinion and not demand. Small local outlets are under-represented.' }, [...agg].map(([observed_at, value]) => ({ observed_at, value })));
 }
 
+// ---------- Embeddings (OpenAI text-embedding-3-small, 384 dims) into pgvector ----------
+async function embedLens(lens_id) {
+  if (!OPENAI_KEY) return 0;
+  const { data: rows } = await db.from('content_items').select('id, title').eq('lens_id', lens_id).is('embedding', null).limit(600);
+  let n = 0;
+  for (let i = 0; i < (rows || []).length; i += 200) {
+    const part = rows.slice(i, i + 200);
+    const r = await fetch('https://api.openai.com/v1/embeddings', { method: 'POST', headers: { Authorization: `Bearer ${OPENAI_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'text-embedding-3-small', dimensions: 384, input: part.map((x) => x.title.slice(0, 500)) }), signal: AbortSignal.timeout(40000) });
+    const j = await r.json(); if (!j.data) throw new Error(j.error?.message || 'embedding failed');
+    for (let k = 0; k < part.length; k += 25) await Promise.all(part.slice(k, k + 25).map((x, m) => db.from('content_items').update({ embedding: JSON.stringify(j.data[k + m].embedding) }).eq('id', x.id)));
+    n += part.length;
+  }
+  return n;
+}
+
 // ---------- Pipeline ----------
 async function runLens(lens) {
   const errors = []; const stats = {};
@@ -245,12 +261,13 @@ Be strict: a headline supports a hypothesis only when it reports something that 
     if (ev.length) await db.from('hypothesis_evidence').upsert(ev);
   })));
   stats.labeled = labeled;
+  stats.embedded = await safe('embeddings', () => embedLens(lens.id));
   await indicatorJobs;
 
   // Normalize factor labels: "Nuevas lotificaciones" and "Nuevos lotificaciones" are one category.
   await safe('normalize', async () => {
     const { data: fs } = await db.from('content_items').select('id, factor').eq('lens_id', lens.id).not('factor', 'is', null);
-    const key = (f) => f.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().split(/\s+/).map((w) => w.replace(/(as|os|es|a|o|s)$/, '')).join(' ');
+    const key = (f) => f.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().split(/\s+/).filter((w) => !['de', 'del', 'la', 'el', 'los', 'las', 'of', 'the'].includes(w)).map((w) => w.replace(/(as|os|es|a|o|s)$/, '')).join(' ');
     const groups = {};
     for (const r of fs || []) { const g = (groups[key(r.factor)] ??= { n: {}, rows: [] }); g.n[r.factor] = (g.n[r.factor] || 0) + 1; g.rows.push(r); }
     for (const g of Object.values(groups)) {
@@ -317,6 +334,7 @@ async function tick() {
     runLens(lens).catch(async (e) => { console.error(e); await setStatus(lens.id, 'error', String(e.message).slice(0, 200)); }).finally(() => busy.delete(lens.id));
   }
 }
+if (process.argv[2] === '--embed') { for (const l of (await db.from('lenses').select('id, question')).data) console.log(l.question.slice(0, 50), await embedLens(l.id)); process.exit(0); }
 if (process.argv[2] === '--refresh') { await db.from('lenses').update({ status: 'queued' }).eq('status', 'ready'); }
 await db.from('lenses').update({ status: 'queued', status_note: 'Reanudando' }).in('status', ['planning', 'acquiring', 'classifying']);   // resume runs cut by a restart
 console.log('SignalMind worker watching', SUPABASE_URL);
