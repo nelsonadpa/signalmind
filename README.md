@@ -17,7 +17,8 @@ Construido por una persona, con Claude Code como agente de programación, en el 
 - **El problema.** Entender un mercado cuesta horas de lectura. Casi nadie separa un hecho de una promoción ni guarda la evidencia.
 - **Qué hace.** Escribís una pregunta, que llamamos un Lente de inteligencia (Intelligence Lens). SignalMind la convierte en un plan, recolecta fuentes e indicadores reales y los guarda en Supabase.
 - **Cómo lo hace.** Un worker planifica, recolecta, etiqueta con un modelo de lenguaje (LLM) y sintetiza. Los números salen de las fuentes y de cálculos en código y en SQL, nunca del modelo.
-- **Qué ves.** Un tablero que abre con "La respuesta" y se actualiza en vivo con Supabase Realtime.
+- **Qué ves.** Una portada "Explorar" con todas las investigaciones y, dentro de cada una, un tablero que abre con "La respuesta" y se actualiza en vivo con Supabase Realtime.
+- **Cómo aprende.** Cada vacío de "Lo que no sabemos" tiene un botón "Investigar este vacío". SignalMind busca, juzga si el vacío se cerró y actualiza la conclusión. Cada corrida guarda una versión para comparar qué cambió.
 - **Qué lo distingue.** Antes de explicar causas, SignalMind revisa si la premisa de tu pregunta es cierta.
 - **Qué falta.** El worker corre en una laptop y no hay cuentas de usuario. La sección "Límites" lo detalla.
 
@@ -42,24 +43,36 @@ flowchart LR
   M --> Y[8 Síntesis: premisa, respuesta, divergencias]
   D -.alcance y premisa.-> Y
   Y --> L
+  Y --> V[(lens_versions)]
+  G[Investigar este vacío] -->|request_gap| R[(gap_requests)]
+  R --> W
   L & C & I & H -->|Supabase Realtime| UI[Tablero]
 ```
 
 El modelo etiqueta y redacta; no produce datos. Los números salen de las fuentes, de SQL (`lens_trend`, `lens_independence`) y de cálculos simples en el worker y en el tablero. Esa división gobierna todo el diseño.
 
+## Explorar: la portada
+
+La portada (`#explorar`) muestra una tarjeta por investigación. Cada tarjeta trae categoría, geografía, conclusión, veredicto de la premisa, un minigráfico del indicador de precio (si existe) y la fecha. Un filtro permite elegir por categoría.
+
+- **Seguir.** Marca una investigación como seguida. La marca se guarda en el navegador, no en una cuenta.
+- **Compartir.** Copia el enlace de la investigación.
+
 ## Qué ves en el tablero
 
 - **La respuesta.** La síntesis abre la página. Usa solo la evidencia guardada. Las fuerzas son candidatas, no causas probadas.
+- **Qué cambió.** Una tarjeta compara la versión actual de la conclusión con cualquier versión anterior: premisa, síntesis, señales, vacíos, conteos por hipótesis y último valor de cada indicador.
 - **Mesa de tres expertos.** Antes de escribir la respuesta, el modelo simula un debate entre tres expertos con posturas distintas; uno siempre es un escéptico que audita la evidencia. El tablero muestra sus posturas, dónde no están de acuerdo y en qué coinciden. Es un debate simulado por un solo modelo, no una verificación independiente.
 - **Alcance.** Objeto, tipo de fenómeno, geografía, período, unidad y propósito, derivados de tu pregunta.
 - **Premisa.** Un veredicto sobre el hecho que la pregunta da por cierto.
-- **Indicador principal.** Un gráfico con botones de 7, 30 y 90 días.
+- **Indicador principal.** Un gráfico con botones de 7, 30 y 90 días. Los círculos sobre el gráfico son eventos: titulares que cuentan la misma historia. Al hacer clic se ve el titular, la fuente y el valor del indicador 3 días antes, ese día y 3 días después. Coincidir en fecha no prueba causa.
 - **Comparación.** Un gráfico con índice 100 que pone series de unidades distintas en una sola escala.
 - **Divergencias.** Señales donde dos series se mueven distinto o donde la narrativa no coincide con los datos.
-- **Fuerzas.** Oferta, demanda, expectativas y externas, con conteo de titulares y de dominios por factor. El conteo se hace en el tablero. Mide cuánto se habla de cada fuerza, no cuánto pesa.
+- **Fuerzas.** Oferta, demanda observada, estructura de mercado, expectativas y externas, con conteo de titulares y de dominios por factor. El conteo se hace en el tablero. Mide cuánto se habla de cada fuerza, no cuánto pesa.
 - **Hipótesis en competencia.** Cada titular apoya o contradice cada hipótesis, sin porcentajes inventados.
 - **Explorador de evidencia.** Tipo de evidencia, quién habla, fuerza, tono y fuente de cada pieza.
 - **Fuentes y metodología.** Cada serie declara fuente, unidad, cobertura, método y límites.
+- **Lo que no sabemos.** Cada vacío lleva un botón "Investigar este vacío" y, si ya se investigó, su estado y su hallazgo.
 - **Fallos de conectores.** Si una fuente falla, el tablero lo muestra.
 - **Volver a investigar.** Un botón que pide una nueva corrida y conserva la evidencia anterior.
 - **Sobre SignalMind.** Una diapositiva a pantalla completa (`#about`) con un botón de reproducción para una narración en español (`web/pitch-es.mp3`, generada con ElevenLabs).
@@ -76,17 +89,37 @@ El modelo etiqueta y redacta; no produce datos. Los números salen de las fuente
 - **Indicadores nuevos.** FRED (CSV sin llave) y capitalización de mercado de CoinGecko.
 - **pgvector en uso (v3).** El worker genera embeddings con OpenAI `text-embedding-3-small` (384 dimensiones). La función `lens_independence` cuenta cuántas piezas son independientes entre sí. La función `similar_items` encuentra la misma noticia contada por otros medios.
 
+## Novedades de la v4: inteligencia continua
+
+- **Ciclo de inteligencia.** La función SQL `request_gap` acepta solo un texto que la propia investigación listó como vacío. Aplica tres límites: 3 vacíos en curso por investigación, 15 por hora en total y 20 minutos entre repeticiones del mismo vacío. Devuelve `ok`, `invalid`, `busy`, `limit` o `recent`.
+- **Búsqueda dirigida.** El worker planea 2 o 3 búsquedas (Firecrawl, Google News y, si aplica, FRED), guarda las piezas con `gap_id` y el fragmento de página (`snippet`), y juzga si el vacío quedó `resolved`, `partial` o `unresolved`, con un hallazgo y hasta 3 fuentes.
+- **Costo registrado.** Cada vacío guarda cuántas búsquedas, llamadas al modelo y piezas nuevas gastó. Se cuentan llamadas, no dólares.
+- **Corrida incremental.** Al terminar un vacío, el worker dispara una corrida incremental que actualiza la conclusión.
+- **Ejemplo verificado.** El vacío "Flujos netos diarios por ETF de Bitcoin al contado" quedó resuelto con Farside y Coinglass como fuentes. Las cifras son "según la fuente", no están verificadas y no se convierten en una serie guardada.
+- **Versiones.** La tabla `lens_versions` guarda, en cada corrida, la premisa, la síntesis, las señales, los vacíos, los conteos por hipótesis y el último valor de cada indicador.
+- **Línea de tiempo de eventos.** La función `lens_events` agrupa titulares que cuentan la misma historia: distancia de embeddings menor que 0,25. Ese umbral no está calibrado.
+- **Explorar.** Nueva portada con tarjetas, filtro por categoría, Seguir y Compartir.
+- **Fuerza `structure`.** Apalancamiento, liquidaciones y posicionamiento en derivados quedan separados de oferta y demanda.
+- **Tasas en puntos básicos.** Las divergencias expresan los cambios de tasas en puntos básicos.
+- **Mesa de expertos rotulada.** El tablero la marca como análisis generado por IA.
+- **Fragmento de página.** El clasificador lee el `snippet` de Firecrawl además del titular.
+- **Respaldo de estados.** Un temporizador refresca los estados si Realtime pierde un evento.
+- **`request_refresh` informa.** Ahora devuelve si aceptó el pedido.
+- **Fuentes nuevas para Bitcoin, sin llave.** Tasa de financiamiento (OKX, una sola bolsa, unos 33 días), interés abierto (Bybit, una sola bolsa), volumen en cadena estimado (Blockchain.com) y tasa objetivo de la Fed (FRED `DFEDTARU`). Binance no respondió desde la red del evento.
+- **Límites de costo y abuso.** El disparador `limit_lens_inserts` permite como máximo 20 preguntas públicas nuevas por hora. El worker corre como máximo 2 investigaciones y 2 vacíos a la vez, y 30 corridas por hora. Las tablas nuevas tienen RLS.
+- **Pruebas hechas con la llave pública.** Un vacío inventado devuelve `invalid`. Insertar directo en `gap_requests` falla por RLS. Editar una conclusión no cambia nada.
+
 ## Funciones de Supabase: usadas hoy y pendientes
 
 | Función | Estado | Uso |
 |---|---|---|
 | Postgres | **Usada** | Tablas, columnas generadas (`url_hash`, `title_key`, `fts`) y restricciones únicas para deduplicar |
-| Row Level Security | **Usada** | El público lee y pregunta. El worker escribe con un token cuyo hash está en la base. |
-| Realtime | **Usada** | `postgres_changes` en `lenses`, `content_items`, `indicators` y `hypotheses` |
-| Funciones SQL | **Usada** | La app llama `lens_trend`, `lens_independence`, `request_refresh` e `is_worker`. |
-| Funciones y vistas creadas, sin uso en la app | Creadas | `search_lens` (texto completo), `similar_items`, y las vistas `v_mentions_daily` y `v_forces`. Existen en la base; el tablero todavía no las llama. |
+| Row Level Security | **Usada** | El público lee y pregunta. El worker escribe con un token cuyo hash está en la base. Las tablas nuevas de la v4 también la tienen. |
+| Realtime | **Usada** | `postgres_changes` en `lenses`, `content_items`, `indicators`, `hypotheses`, `gap_requests` y `lens_versions` |
+| Funciones SQL | **Usada** | La app llama `lens_trend`, `lens_independence`, `lens_events`, `request_refresh` y `request_gap`. El worker y las políticas usan `is_worker`. El disparador `limit_lens_inserts` limita las preguntas nuevas. |
+| Funciones y vistas creadas, sin uso en la app | Creadas | `search_lens` (texto completo), `similar_items` y las vistas `v_mentions_daily` y `v_forces`. Existen en la base; el tablero todavía no las llama. |
 | Data API | **Usada** | PostgREST para tablas y RPC para funciones |
-| pgvector | **Usada** | Columna `embedding vector(384)` llena por el worker. El tablero la usa para estimar cuántas historias son independientes. El umbral de similitud (0.25) no está calibrado. |
+| pgvector | **Usada** | Columna `embedding vector(384)` llena por el worker. Sirve para estimar cuántas historias son independientes y para agrupar eventos. El umbral de similitud (0,25) no está calibrado. |
 | Búsqueda híbrida | Pendiente | Falta combinar embeddings con texto completo |
 | Edge Functions | Pendiente | El worker corre en una laptop |
 | Cron | Pendiente | |
@@ -101,9 +134,15 @@ El modelo etiqueta y redacta; no produce datos. Los números salen de las fuente
 | Área | Estado |
 |---|---|
 | Pregunta a alcance, premisa, plan y tres hipótesis (LLM) | Real |
+| Ciclo de inteligencia: investigar un vacío, juzgar si se cerró y actualizar la conclusión | Real. Verificado en producción. |
+| Versiones de la conclusión y tarjeta "Qué cambió" | Real |
+| Línea de tiempo de eventos con embeddings | Real. Umbral sin calibrar. |
+| Página Explorar, con Seguir y Compartir | Real. "Seguir" vive en el navegador. |
 | Fuentes: Firecrawl Search v2, Google News RSS, Hacker News | Real |
 | GDELT (artículos y volumen diario) | Conector construido. **Sin datos hoy:** GDELT rechazó las consultas durante el evento. |
 | Indicadores: CoinGecko (precio, volumen, capitalización), FRED, Banco Mundial, Wikimedia | Real |
+| Series de Bitcoin: financiamiento (OKX), interés abierto (Bybit), volumen en cadena (Blockchain.com) | Real. Una sola bolsa por serie. |
+| ETF, liquidaciones y reservas en exchanges | Solo hallazgos reportados por búsqueda. **No son series guardadas.** |
 | Almacenamiento en Supabase Postgres con RLS y token de worker | Real |
 | Etiquetas del LLM: tipo de evidencia, fuerza, factor, tono, entidades, quién habla, apoya o contradice | Real |
 | Métricas en Postgres: conteos y crecimiento a 7 días (`lens_trend`), independencia (`lens_independence`) | Real |
@@ -120,7 +159,7 @@ El modelo etiqueta y redacta; no produce datos. Los números salen de las fuente
 
 Necesitás Node.js 18 o superior, un proyecto de Supabase y el CLI `claude` en la máquina del worker.
 
-1. En el editor SQL de Supabase, corré en orden `supabase/schema.sql`, `supabase/worker_auth.sql`, `supabase/v2_premise_refresh.sql` y `supabase/v3_pgvector_independence.sql`.
+1. En el editor SQL de Supabase, corré en orden `supabase/schema.sql`, `supabase/worker_auth.sql`, `supabase/v2_premise_refresh.sql`, `supabase/v3_pgvector_independence.sql` y `supabase/v4_continuous_intelligence.sql`.
 2. Guardá los secretos en el Keychain de macOS. No los escribas en archivos.
    - `signalmind-supabase-url`: la URL del proyecto
    - `signalmind-worker-token`: el token aleatorio cuyo SHA-256 está en `is_worker()`
@@ -157,8 +196,10 @@ Estas reglas están en los prompts, en el esquema y en la interfaz.
 | GDELT DOC 2.0 | Artículos y volumen diario | Cobertura no es opinión ni demanda. Limita las consultas. Durante el evento la red del lugar lo bloqueó por exceso de consultas. |
 | Google News RSS | Titulares recientes | **Sus términos permiten solo uso personal. Hay que reemplazarlo por Firecrawl antes de cualquier uso comercial.** |
 | Hacker News (Algolia) | Conversación técnica | Solo audiencia técnica. No es una encuesta. |
+| OKX, Bybit | Tasa de financiamiento (OKX) e interés abierto (Bybit) de Bitcoin | Cada serie viene de una sola bolsa. No representa todo el mercado. La tasa cubre unos 33 días. |
+| Blockchain.com | Volumen en cadena estimado de Bitcoin | Es una estimación. |
 | CoinGecko | Precio, volumen y capitalización cripto | Cotización agregada. El volumen que reportan los exchanges puede incluir operaciones simuladas. |
-| FRED (Fed de St. Louis) | Series macro y de tasas | Centrada en EE. UU. Es contexto, no el mercado específico. |
+| FRED (Fed de St. Louis) | Series macro y de tasas, incluida la tasa objetivo (`DFEDTARU`) | Centrada en EE. UU. Es contexto, no el mercado específico. |
 | Banco Mundial | Indicadores económicos anuales | Anuales y con retraso. No muestran el año en curso. |
 | Wikimedia Pageviews | Vistas diarias de un artículo | Es un proxy de atención. No es volumen de búsqueda ni demanda. |
 
@@ -174,8 +215,13 @@ Durante la construcción GDELT estuvo limitado. Los datos actuales vienen de Goo
 - **Dominios distintos no son evidencia independiente.** Los embeddings miden la independencia entre piezas, pero todavía no agrupan por evento.
 - **Alcance y propósito no se editan.** El selector de propósito y la edición del alcance no están construidos.
 - **Un solo marco analítico.** Para tecnología y temas sociales no hay marcos propios. Existe un marco de mercado: oferta, demanda, expectativas y externas.
-- **Sin historial de hipótesis.** Las hipótesis no se versionan entre corridas.
-- **Sin cuentas.** Cualquiera puede leer los lentes y enviar una pregunta.
+- **Historial de hipótesis incompleto.** Cada versión guarda los conteos por hipótesis. No existe todavía un historial de cómo cambió cada hipótesis en el tiempo.
+- **Hallazgos de vacíos no verificados.** Las cifras de una investigación de vacío son "según la fuente". No se convierten en series guardadas, así que ETF, liquidaciones y reservas en exchanges no tienen serie.
+- **Un conector fallido no se reintenta solo.** No hay reintento individual.
+- **El sentimiento no se separa por tipo de hablante en el gráfico.** El dato existe; el gráfico no lo usa.
+- **Los eventos usan un umbral sin calibrar.** Agrupar con distancia 0,25 puede unir historias distintas o separar la misma.
+- **Costo en llamadas, no en dólares.** No hay presupuesto en dinero por corrida.
+- **Sin cuentas ni aislamiento por usuario.** Todo es público, así que no hay nada privado que proteger. Tampoco hay lentes privados. "Seguir" se guarda en el navegador.
 - **Sin motor bayesiano, sin simulaciones, sin MiroFish.**
 
 ## Estructura del repositorio
@@ -185,6 +231,7 @@ supabase/schema.sql                    tablas, vistas, funciones, RLS, Realtime
 supabase/worker_auth.sql               verificación del token y políticas del worker
 supabase/v2_premise_refresh.sql        premisa, insights, speaker, request_refresh
 supabase/v3_pgvector_independence.sql  lens_independence y similar_items
+supabase/v4_continuous_intelligence.sql lens_versions, gap_requests, request_gap, lens_events, limit_lens_inserts
 worker/worker.mjs                      el pipeline
 web/                                   tablero estático (index.html, config.js, pitch-es.mp3)
 docs/                                  arquitectura, modelo de datos, hoja de ruta, demo
