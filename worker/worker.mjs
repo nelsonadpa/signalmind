@@ -7,10 +7,11 @@ import { execFileSync, spawn } from 'node:child_process';
 
 const kc = (s) => { try { return execFileSync('security', ['find-generic-password', '-s', s, '-w']).toString().trim(); } catch { return ''; } };
 const SUPABASE_URL = process.env.SUPABASE_URL || kc('signalmind-supabase-url');
-const SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY || kc('signalmind-supabase-service');
+const ANON_KEY = process.env.SUPABASE_ANON_KEY || (await import('node:fs')).readFileSync(new URL('../web/config.js', import.meta.url), 'utf8').match(/key: '([^']+)'/)[1];
+const WORKER_TOKEN = process.env.SM_WORKER_TOKEN || kc('signalmind-worker-token');
 const FIRECRAWL_KEY = process.env.FIRECRAWL_API_KEY || kc('firecrawl');
-if (!SUPABASE_URL || !SERVICE_KEY) { console.error('Missing Supabase URL or service key in Keychain'); process.exit(1); }
-const db = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
+if (!SUPABASE_URL || !WORKER_TOKEN) { console.error('Missing Supabase URL or worker token in Keychain'); process.exit(1); }
+const db = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false }, global: { headers: { 'x-sm-worker': WORKER_TOKEN } } });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const UA = { 'User-Agent': 'SignalMind/0.1 (research prototype)' };
 
