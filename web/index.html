@@ -42,7 +42,7 @@ h1{font-size:25px;line-height:1.2;margin:4px 0 6px;font-weight:650;letter-spacin
 .c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
 .card h2{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
 .card h2 span{color:var(--dim);font-weight:400;text-transform:none;letter-spacing:0}
-.sum{font-size:15px;line-height:1.55;white-space:pre-line}.note{color:var(--mut);font-size:12px;margin-top:8px}
+.sum{font-size:15px;line-height:1.55;white-space:pre-line}.sum p{margin:0 0 10px}.note{color:var(--mut);font-size:12px;margin-top:8px}
 .chart{height:250px}.tall{height:380px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.tabs button{background:var(--panel2);border:1px solid var(--line);color:var(--mut);border-radius:20px;padding:3px 10px;font-size:12px}.tabs button.on{color:#111;background:var(--acc);border-color:var(--acc)}
 .forces{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -129,7 +129,7 @@ function render(){const L=lenses.find(l=>l.id===cur);if(!L)return;const R=rel(),
     <div class="kpi"><div class="k">Indicadores</div><div class="v">${D.inds.length}</div><div class="s">series con fuente y límites</div></div>
   </div>
   <div class="grid">
-    <div class="card c7"><h2>Hallazgos <span>síntesis de la evidencia guardada</span></h2><div class="sum">${L.summary?esc(L.summary):'<span class="empty">El resumen aparece cuando termina la clasificación.</span>'}</div></div>
+    <div class="card c7"><h2>Hallazgos <span>síntesis de la evidencia guardada</span></h2><div class="sum">${L.summary?esc(L.summary.replace(/\n\s*\n/g,'\n')):'<span class="empty">El resumen aparece cuando termina la clasificación.</span>'}</div></div>
     <div class="card c5"><h2>Lo que todavía no sabemos <span>datos faltantes</span></h2>${(L.open_questions||[]).length?`<ul class="gap">${L.open_questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:'<div class="empty">—</div>'}</div>
     <div class="card c7"><h2>Atención en el tiempo <span>menciones por día · calculado en Postgres</span></h2><div class="chart" id="c_m"></div><div class="note">Cobertura de medios y conversación digital son medidas distintas. Ninguna es demanda.</div></div>
     <div class="card c5"><h2>Indicadores <span id="indsrc"></span></h2><div class="tabs" id="indtabs"></div><div class="chart" id="c_i" style="height:200px"></div><div class="note" id="indnote"></div></div>
@@ -166,7 +166,7 @@ function drawInd(){const inds=D.inds.filter(i=>D.obs[i.id]?.length);if(!inds.len
   $('#indtabs').innerHTML=inds.map(i=>`<button class="${i.id===selInd?'on':''}" data-i="${i.id}">${esc(i.name.length>38?i.name.slice(0,36)+'…':i.name)}</button>`).join('');
   $('#indtabs').onclick=e=>{if(e.target.dataset.i){selInd=e.target.dataset.i;charts.c_i?.dispose();drawInd()}};
   $('#indsrc').textContent=I.source+' · '+I.frequency;const last=o[o.length-1],first=o[0],ch=first[1]?((last[1]-first[1])/Math.abs(first[1])*100):null;
-  $('#indnote').innerHTML=`<b style="color:var(--ink);font-family:var(--mono)">${fmt(last[1])}</b> ${esc(I.unit)} · ${dt(last[0])}${ch!=null?` · ${ch>0?'+':''}${ch.toFixed(1)}% desde ${dt(first[0])}`:''}<br>Límite: ${esc(I.limitations||'—')}`;
+  $('#indnote').innerHTML=`<b style="color:var(--ink);font-family:var(--mono)">${fmt(last[1])}</b> ${esc(I.unit==='see indicator name'?'':I.unit)} · ${dt(last[0])}${ch!=null?` · ${ch>0?'+':''}${ch.toFixed(1)}% desde ${dt(first[0])}`:''}<br>Límite: ${esc(I.limitations||'—')}`;
   const col=I.measure==='price'?'#f5a524':I.measure==='search_interest_proxy'?'#5aa9ff':I.measure==='media_coverage'?'#b98cff':'#4cc38a';
   mk('c_i').setOption({...base,grid:{left:54,right:10,top:10,bottom:24},xAxis:{type:'time',...ax,splitLine:{show:false}},yAxis:{type:'value',scale:true,...ax,axisLabel:{...ax.axisLabel,formatter:v=>fmt(v)}},
     series:[{type:'line',showSymbol:o.length<40,symbolSize:5,smooth:.2,lineStyle:{color:col,width:2},itemStyle:{color:col},areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:col+'55'},{offset:1,color:col+'00'}])},data:o}]})}
@@ -228,6 +228,7 @@ sb.channel('sm').on('postgres_changes',{event:'*',schema:'public',table:'lenses'
  .on('postgres_changes',{event:'*',schema:'public',table:'indicators'},p=>{if(p.new?.lens_id===cur)soon()})
  .on('postgres_changes',{event:'*',schema:'public',table:'hypotheses'},p=>{if(p.new?.lens_id===cur)soon()})
  .subscribe(s=>{const ok=s==='SUBSCRIBED';$('#dot').classList.toggle('on',ok);$('#livet').textContent=ok?'Realtime en vivo':'conectando'});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==cur&&lenses.find(l=>l.id===h))pick(h)});
 addEventListener('resize',()=>Object.values(charts).forEach(c=>c.resize()));
 loadLenses();
 </script>
