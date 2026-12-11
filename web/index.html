@@ -78,18 +78,41 @@ ul.gap{margin:0;padding-left:18px}ul.gap li{margin:5px 0}
 .new{animation:fl 2.2s}@keyframes fl{0%{background:rgba(245,165,36,.22)}100%{background:none}}
 .scroll{max-height:520px;overflow:auto}
 @media(max-width:1000px){.wrap{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}.kpis{grid-template-columns:repeat(2,1fr)}.card{grid-column:span 12!important}.forces{grid-template-columns:1fr}}
+html,body{font-size:15px}h1{font-size:30px}
+.card h2{font:600 13px var(--sans);letter-spacing:.02em;text-transform:none;color:var(--ink)}.card h2 span{font-size:12px}
+.answer{border-color:#6b4d16;background:linear-gradient(180deg,#17140d,var(--panel));padding:20px 22px}.big{font-size:23px;line-height:1.35;font-weight:600;margin:2px 0 16px;letter-spacing:-.01em;max-width:1000px}
+.qa{grid-template-columns:170px 1fr;max-width:1000px}.qa dt{font:600 12px var(--sans);letter-spacing:0;text-transform:none}.qa dd{font-size:15.5px}
+.divd{grid-column:span 12;order:9;margin:26px 0 2px;padding-top:18px;border-top:1px solid var(--line);font:600 18px var(--sans);color:var(--mut)}
+.warnbox{border:1px solid #6b4d16;background:#f5a52412;border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:14px;color:#c9cfdb}.warnbox b{color:var(--acc)}
+.hero{font-size:13.5px;padding:8px 14px;margin-bottom:14px}
+.lens .cat{display:block;font:600 10.5px var(--sans);font-style:normal;color:var(--acc);margin-bottom:3px;text-transform:capitalize}.lens .vd{display:block;font-size:11.5px;font-weight:600;margin-top:5px}
+#aboutbtn{background:none;border:1px solid var(--acc);color:var(--acc);border-radius:20px;padding:5px 14px;font-size:12.5px;font-weight:600}#aboutbtn:hover{background:var(--acc);color:#111}
+#about{position:fixed;inset:0;z-index:50;background:radial-gradient(1200px 600px at 50% -10%,#2a1f08,#0a0c10 60%);display:none;align-items:center;justify-content:center;padding:28px;overflow:auto}#about.on{display:flex}
+#aboutx{position:absolute;top:18px;right:22px;background:none;border:1px solid var(--line);color:var(--mut);border-radius:50%;width:38px;height:38px;font-size:16px}
+.ab{max-width:1060px;width:100%;text-align:center}.ab-logo{font-weight:800;letter-spacing:.2em;font-size:clamp(34px,6vw,64px)}.ab-logo b{color:var(--acc)}.ab-tag{font-size:clamp(17px,2.2vw,24px);color:#c9cfdb;margin:6px 0 30px}
+.ab-two{display:grid;grid-template-columns:1fr 1fr;gap:18px;text-align:left}.ab-two>div{border:1px solid var(--line);border-radius:14px;padding:18px 22px;background:#11141a99}.ab h4{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}.ab-two p{margin:0;font-size:clamp(19px,2.3vw,26px);font-weight:600;line-height:1.3}.ab-two p.sm{font-size:clamp(15px,1.5vw,18px);font-weight:400;color:#c9cfdb;line-height:1.5}
+.ab-flow{display:flex;justify-content:center;align-items:center;gap:14px;margin:26px 0;flex-wrap:wrap}.ab-flow span{font-weight:700;letter-spacing:.12em;font-size:clamp(13px,1.6vw,18px);border:1px solid #39435a;border-radius:30px;padding:8px 18px}.ab-flow i{color:var(--acc);font-style:normal;font-size:20px}
+.ab-tech{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:14px;align-items:stretch;text-align:left}.ab-tech>div{border:1px solid var(--line);border-radius:14px;padding:16px 18px;color:#c9cfdb;font-size:14.5px;background:#11141a99}.ab-tech h5{margin:0 0 6px;font-size:15px;color:var(--ink)}
+.ab-tech .core{border:2px solid #3ecf8e;background:#3ecf8e14;box-shadow:0 0 40px #3ecf8e22}.ab-tech .core h5{color:#3ecf8e;font-size:17px}.ab-tech small{display:block;margin-top:8px;color:#8fe3bd;font-size:12.5px}
+.ab-end{font-size:clamp(20px,2.6vw,30px);font-weight:700;margin:28px 0 16px}.ab .btn{width:auto;padding:12px 26px;font-size:16px}
+@media(max-width:800px){.ab-two,.ab-tech{grid-template-columns:1fr}.qa{grid-template-columns:1fr}.big{font-size:19px}}
 </style>
 </head>
 <body>
 <div class="top"><div class="logo">SIGNAL<b>MIND</b></div><div class="tag">Understand the forces shaping tomorrow.</div>
-<div class="live"><span class="dot" id="dot"></span><span id="livet">connecting</span></div></div>
+<div class="live"><span class="dot" id="dot"></span><span id="livet">connecting</span></div><button id="aboutbtn">About SignalMind</button></div>
+<div id="about"><button id="aboutx" aria-label="Close">✕</button><div class="ab"><div class="ab-logo">SIGNAL<b>MIND</b></div><div class="ab-tag">Understand the forces shaping tomorrow.</div>
+<div class="ab-two"><div><h4>The problem</h4><p>Information is everywhere.<br>Understanding is not.</p></div><div><h4>The solution</h4><p class="sm">Ask any question about a changing market or phenomenon. SignalMind discovers signals, connects evidence, challenges assumptions and builds intelligence that evolves over time.</p></div></div>
+<div class="ab-flow"><span>QUESTION</span><i>→</i><span>DISCOVER</span><i>→</i><span>UNDERSTAND</span><i>→</i><span>REMEMBER</span></div>
+<div class="ab-tech"><div><h5>Firecrawl + open data</h5>Discover real-world information.</div><div class="core"><h5>Supabase · the core</h5>Persist, connect, quantify and update intelligence.<small>Postgres · pgvector · Realtime · Row Level Security · Database Functions</small></div><div><h5>LLMs · OpenAI + Claude</h5>Interpret, classify, embed and challenge evidence.</div></div>
+<div class="ab-end">One question. Living intelligence.</div><button class="btn" id="aboutgo">Explore a live investigation →</button></div></div>
 <div class="wrap">
 <aside>
   <div><div class="k">Empezá con una pregunta</div>
   <form id="ask"><textarea id="q" placeholder="¿Qué querés entender? Escribí tu pregunta y para qué la necesitás: comprender, decidir, buscar una oportunidad o comprobar una idea." maxlength="300" required></textarea>
   <button class="btn" id="go">Investigar →</button></form>
   <div class="ex" id="ex"></div></div>
-  <div><div class="k" style="margin-bottom:8px">Lenses</div><div id="lenses"><div class="empty">Sin lenses todavía</div></div></div>
+  <div><div class="k" style="margin-bottom:8px">Explorar investigaciones</div><div id="lenses"><div class="empty">Sin lenses todavía</div></div></div>
   <div class="note" style="margin-top:auto">Los números vienen de fuentes públicas y de Postgres. El modelo de lenguaje solo etiqueta texto. Las publicaciones recopiladas no son una encuesta representativa.</div>
 </aside>
 <main id="main"><div class="empty" style="padding-top:120px">Elegí un lens o escribí una pregunta.</div></main>
@@ -100,20 +123,21 @@ const sb=supabase.createClient(window.SM.url,window.SM.key);
 const EX=[['Bienes raíces','¿Por qué están aumentando los precios de los terrenos de playa en El Salvador?'],['Bienes raíces','¿Por qué está aumentando el precio de la vivienda en El Salvador?'],['Mercados','What forces have been driving Bitcoin\'s price over the last 30 days?'],['Economía','¿Por qué están aumentando los precios de los alimentos en Centroamérica?'],['Negocios','¿Qué negocio hace falta en San Salvador?'],['Negocios','¿Qué productos tienen demanda creciente y poca oferta en El Salvador?'],['Tecnología','¿Qué tecnologías están creando nuevas oportunidades de negocio?'],['Sociedad','¿Qué profesiones están ganando demanda en Latinoamérica?']];
 $('#ex').innerHTML=EX.map(([c,e])=>`<button type="button" data-q="${esc(e)}"><i>${c}</i>${esc(e)}</button>`).join('');
 $('#ex').onclick=e=>{const b=e.target.closest('button');if(b){$('#q').value=b.dataset.q;$('#q').focus()}};
-let lenses=[],cur=null,D={items:[],inds:[],obs:{},hyps:[],ev:[],trend:[],runs:[]},flt={force:'',kind:'',sent:'',q:'',hyp:null,factor:''},selInd=null,charts={},fresh=new Set(),timer=null;
+let lenses=[],cur=null,D={items:[],inds:[],obs:{},hyps:[],ev:[],trend:[],runs:[]},flt={force:'',kind:'',sent:'',q:'',hyp:null,factor:''},selInd=null,per=90,charts={},fresh=new Set(),timer=null;
+const CAT={financial:'Mercados',real_estate:'Bienes raíces',commercial:'Negocios',technology:'Tecnología',social:'Sociedad',economic:'Economía'};
 const STL={queued:'en cola',planning:'estrategia',acquiring:'recopilando',classifying:'clasificando',ready:'listo',error:'error'};
 const fmt=n=>n==null?'—':Math.abs(n)>=1e9?(n/1e9).toFixed(2)+' B':Math.abs(n)>=1e6?(n/1e6).toFixed(2)+' M':Math.abs(n)>=1e4?Math.round(n).toLocaleString('en-US'):(+n).toLocaleString('en-US',{maximumFractionDigits:2});
 const dt=s=>s?new Date(s).toLocaleDateString('es-SV',{day:'2-digit',month:'short',year:'2-digit'}):'s/f';
 
 async function loadLenses(){const{data}=await sb.from('lenses').select('*').order('created_at',{ascending:false});lenses=data||[];drawLenses();if(!cur&&lenses.length)pick((location.hash.slice(1)&&lenses.find(l=>l.id===location.hash.slice(1))||lenses.find(l=>l.id==='098e6b2b-d3ca-4eb7-a513-88b727d39fa3')||[...lenses].reverse().find(l=>l.status==='ready')||lenses[0]).id)}
-function drawLenses(){$('#lenses').innerHTML=lenses.length?lenses.map(l=>`<button class="lens ${cur===l.id?'sel':''}" data-id="${l.id}">${esc(l.question)}<small><span class="st ${l.status}">● ${STL[l.status]||l.status}</span><span>${dt(l.created_at)}</span></small></button>`).join(''):'<div class="empty">Sin lenses todavía</div>'}
+function drawLenses(){$('#lenses').innerHTML=lenses.length?lenses.map(l=>`<button class="lens ${cur===l.id?'sel':''}" data-id="${l.id}"><em class="cat">${esc(CAT[l.plan?.scope?.phenomenon_type]||'Investigación')}${l.plan?.scope?.geography?' · '+esc(l.plan.scope.geography):''}</em>${esc(l.question)}${l.premise?.verdict&&PV[l.premise.verdict]?`<span class="vd" style="color:${PV[l.premise.verdict][1]}">${PV[l.premise.verdict][0]}</span>`:''}<small><span class="st ${l.status}">● ${STL[l.status]||l.status}</span><span>${dt(l.last_run_at||l.created_at)}</span></small></button>`).join(''):'<div class="empty">Sin lenses todavía</div>'}
 $('#lenses').onclick=e=>{const b=e.target.closest('.lens');if(b)pick(b.dataset.id)};
 $('#ask').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim();if(q.length<8)return;$('#go').disabled=true;
   const{data,error}=await sb.from('lenses').insert({question:q}).select().single();$('#go').disabled=false;
   if(error){alertMsg(error.message);return}$('#q').value='';lenses.unshift(data);pick(data.id)};
 function alertMsg(m){$('#livet').textContent=m.slice(0,60)}
 
-async function pick(id){cur=id;location.hash=id;flt={force:'',kind:'',sent:'',q:'',hyp:null,factor:''};selInd=null;drawLenses();await loadData();render()}
+async function pick(id){cur=id;location.hash=id;flt={force:'',kind:'',sent:'',q:'',hyp:null,factor:''};selInd=null;{const pd=lenses.find(l=>l.id===id)?.plan?.scope?.period_days;per=[7,30,90].includes(pd)?pd:90}drawLenses();await loadData();render()}
 async function loadData(){const id=cur;
   const[a,b,c,t,r]=await Promise.all([sb.from('content_items').select('id,connector,measure,url,title,domain,language,country,published_at,acquired_at,relevance,evidence_kind,force,factor,sentiment,aspect,entities,speaker').eq('lens_id',id).order('published_at',{ascending:false,nullsFirst:false}).limit(1000),
     sb.from('indicators').select('*').eq('lens_id',id),sb.from('hypotheses').select('*').eq('lens_id',id).order('position'),sb.rpc('lens_trend',{p_lens:id}),sb.from('ingestion_runs').select('*').eq('lens_id',id).order('started_at',{ascending:false}).limit(5)]);
@@ -127,7 +151,7 @@ const rel=()=>D.items.filter(i=>i.relevance==null||i.relevance>=1);
 function render(){const L=lenses.find(l=>l.id===cur);if(!L)return;const R=rel(),busy=!['ready','error'].includes(L.status);
   const tot=D.trend.reduce((s,t)=>s+ +t.total,0),l7=D.trend.reduce((s,t)=>s+ +t.last_7d,0),p7=D.trend.reduce((s,t)=>s+ +t.prev_7d,0);
   const g=p7?Math.round(100*(l7-p7)/p7):null,doms=new Set(R.map(i=>i.domain)).size,facts=R.filter(i=>i.evidence_kind==='fact').length,lab=R.filter(i=>i.evidence_kind).length;
-  $('#main').innerHTML=`<div class="hero"><b>Entendé qué está cambiando, descubrí las fuerzas detrás y decidí mejor.</b> SignalMind reúne información dispersa y contradictoria, comprueba primero si lo que preguntás es cierto, enfrenta explicaciones con evidencia a favor y en contra, y guarda lo aprendido para la próxima vez. <span>No está hecho para darte la razón. Está hecho para ayudarte a descubrir qué es cierto.</span></div><div class="k">Intelligence lens</div><h1>${esc(L.question)}</h1>
+  $('#main').innerHTML=`<div class="hero"><b>Entendé qué está cambiando y qué fuerzas hay detrás.</b> <span>SignalMind no está hecho para darte la razón. Está hecho para ayudarte a descubrir qué es cierto.</span></div><div class="k">Intelligence lens</div><h1>${esc(L.question)}</h1>
   ${scopeHtml(L)}<div class="meta"><span>Creado ${dt(L.created_at)}</span><span>Última corrida ${L.last_run_at?new Date(L.last_run_at).toLocaleString('es-SV'):'—'}</span><span>${D.items.length} piezas guardadas</span>${changed()}${!busy?'<button class="rerun" id="rerun">↻ Volver a investigar</button>':''}</div>${premHtml(L)}
   <div class="prog" style="display:${busy?'block':'none'}">◐ ${esc(STL[L.status]||L.status).toUpperCase()} · ${esc(L.status_note||'Esperando al motor')}</div>
   <div class="kpis">
@@ -138,24 +162,25 @@ function render(){const L=lenses.find(l=>l.id===cur);if(!L)return;const R=rel(),
     <div class="kpi"><div class="k">Indicadores</div><div class="v">${D.inds.length}</div><div class="s">series con fuente y límites</div></div>
   </div>
   <div class="grid">
-    <div class="card c7"><h2>Síntesis ejecutiva <span>solo con la evidencia guardada</span></h2>${sumHtml(L)}</div>
-    <div class="card c5"><h2>Lo que todavía no sabemos <span>datos faltantes</span></h2>${(L.open_questions||[]).length?`<ul class="gap">${L.open_questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:'<div class="empty">—</div>'}</div>
-    ${(L.insights||[]).length?`<div class="card c12"><h2>Divergencias y lo que podrías estar pasando por alto <span>señales para investigar, no predicciones ni negocios validados</span></h2><div class="miss">${L.insights.map(m=>`<div class="${esc(m.type)}"><b>${esc(MT[m.type]||m.type)}</b>${esc(m.text)}</div>`).join('')}</div></div>`:''}
-    <div class="card c7"><h2>Atención en el tiempo <span>menciones por día · calculado en Postgres</span></h2><div class="chart" id="c_m"></div><div class="note">Solo piezas con fecha de publicación. Cobertura de medios y conversación digital son medidas distintas. Ninguna es demanda.</div></div>
-    <div class="card c5"><h2>Indicadores <span id="indsrc"></span></h2><div class="tabs" id="indtabs"></div><div class="chart" id="c_i" style="height:200px"></div><div class="note" id="indnote"></div></div>
-    <div class="card c12" id="ovcard"><h2>Señales superpuestas <span>índice 100 = primer día del período · series reales con unidades distintas</span></h2><div class="chart" id="c_o" style="height:290px"></div><div class="note" id="ovnote"></div></div>
-    <div class="card c12"><h2>Fuerzas del fenómeno <span>titulares por factor · son proxies, no mediciones de oferta ni de demanda · la promesa de un vendedor no es demanda</span></h2><div class="forces" id="forces"></div></div>
-    <div class="card c6"><h2>Hipótesis en competencia <span>matriz cualitativa, sin probabilidades inventadas</span></h2><div id="hyps"></div></div>
-    <div class="card c6"><h2>Sentimiento por aspecto <span>tono de los titulares, no encuesta</span></h2><div class="chart" id="c_s" style="height:300px"></div></div>
-    <div class="card c12"><h2>Grafo de conocimiento <span>co-ocurrencia de entidades y factores · clic en un nodo filtra la evidencia</span></h2><div class="chart tall" id="c_g"></div></div>
-    <div class="card c12" id="evcard"><h2>Explorador de evidencia <span id="evcount"></span></h2>
+    <div class="card c12 answer" style="order:1"><h2>La respuesta <span>solo con la evidencia guardada · las fuerzas son candidatas, no causas probadas</span></h2>${sumHtml(L)}</div>
+    <div class="card c5" style="order:4"><h2>Lo que no sabemos <span>los datos que más cambiarían la respuesta</span></h2>${(L.open_questions||[]).length?`<ul class="gap">${L.open_questions.slice(0,3).map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:'<div class="empty">—</div>'}</div>
+    ${(L.insights||[]).length?`<div class="card c12" style="order:5"><h2>Divergencias y lo que podrías estar pasando por alto <span>señales para investigar, no predicciones ni negocios validados</span></h2><div class="miss">${L.insights.map(m=>`<div class="${esc(m.type)}"><b>${esc(MT[m.type]||m.type)}</b>${esc(m.text)}</div>`).join('')}</div></div>`:''}
+    <div class="card c6" style="order:11"><h2>Atención en el tiempo <span>menciones por día · calculado en Postgres</span></h2><div class="chart" id="c_m"></div><div class="note">Solo piezas con fecha de publicación. Cobertura de medios y conversación digital son medidas distintas. Ninguna es demanda.</div></div>
+    <div class="card c12" style="order:2"><h2>Indicador principal <span id="indsrc"></span></h2><div id="noind"></div><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div class="tabs" id="indtabs"></div><div class="tabs" id="per"></div></div><div class="chart" id="c_i" style="height:320px"></div><div class="note" id="indnote"></div></div>
+    <div class="card c12" id="ovcard" style="order:12"><h2>Señales superpuestas <span>índice 100 = primer día del período · series reales con unidades distintas</span></h2><div class="chart" id="c_o" style="height:290px"></div><div class="note" id="ovnote"></div></div>
+    <div class="card c12" style="order:3"><h2>Fuerzas del fenómeno <span>titulares por factor · son proxies, no mediciones de oferta ni de demanda · la promesa de un vendedor no es demanda</span></h2><div class="forces" id="forces"></div><div class="note">Ordenadas por número de titulares. Eso mide cuánto se habla de cada fuerza, no cuánto pesa. Con estos datos no podemos decir cuál es la más importante. Clic en una fuerza para ver su evidencia.</div></div>
+    <div class="card c7" style="order:4"><h2>Explicaciones en competencia <span>matriz cualitativa, sin probabilidades inventadas</span></h2><div id="hyps"></div></div>
+    <div class="card c6" style="order:11"><h2>Sentimiento por aspecto <span>tono de los titulares, no encuesta</span></h2><div class="chart" id="c_s" style="height:300px"></div></div>
+    <div class="card c12" style="order:14"><h2>Grafo de conocimiento <span>co-ocurrencia de entidades y factores · clic en un nodo filtra la evidencia</span></h2><div class="chart tall" id="c_g"></div></div>
+    <div class="card c12" id="evcard" style="order:15"><h2>Explorador de evidencia <span id="evcount"></span></h2>
       <div class="filters"><input id="f_q" placeholder="Buscar en títulos, fuentes, entidades…"><select id="f_force"><option value="">Fuerza: todas</option><option value="supply">Oferta</option><option value="demand">Demanda</option><option value="expectations">Expectativas</option><option value="external">Externo</option></select>
       <select id="f_kind"><option value="">Tipo: todos</option><option value="fact">Hecho reportado</option><option value="claim">Declaración</option><option value="promotion">Promoción</option><option value="inference">Inferencia</option><option value="prediction">Predicción</option><option value="rumor">Rumor</option></select>
       <select id="f_sent"><option value="">Tono: todos</option><option value="positive">Positivo</option><option value="negative">Negativo</option><option value="mixed">Mixto</option><option value="neutral">Neutral</option></select><button class="pill" id="f_clear" style="background:none">limpiar filtros</button></div>
       <div class="scroll"><table><thead><tr><th>Publicado</th><th>Título y fuente</th><th>Tipo</th><th>Fuerza · factor</th><th>Tono · aspecto</th></tr></thead><tbody id="evb"></tbody></table></div></div>
-    <div class="card c12"><h2>Fuentes y metodología <span>cada serie declara su unidad, cobertura y límites · fecha de publicación ≠ fecha de recolección</span></h2><div id="srcs"></div></div>
-    <div class="card c12"><h2>Memoria en Supabase <span>qué usamos de verdad hoy</span></h2><div class="sbx"><div><b>● Postgres</b><br>Lenses, evidencia, indicadores, hipótesis y corridas. Sin duplicados por URL ni por título.</div><div><b>● Row Level Security</b><br>El público lee y pregunta. Solo el motor escribe conocimiento.</div><div><b>● Realtime</b><br>El tablero se llena mientras el motor trabaja.</div><div><b>● Database Functions</b><br>Tendencias, búsqueda de texto y nueva corrida se calculan en SQL.</div><div><b>● pgvector</b><br>Cada titular tiene su embedding. SQL estima cuántas historias son independientes y cuáles repiten el mismo hecho.</div><div class="no"><b>○ Siguiente</b><br>Búsqueda híbrida, Edge Functions, Cron, Queues, Auth, Storage, PostGIS.</div></div></div>
+    <div class="card c12" style="order:16"><h2>Fuentes y metodología <span>cada serie declara su unidad, cobertura y límites · fecha de publicación ≠ fecha de recolección</span></h2><div id="srcs"></div></div>
+    <div class="card c12" style="order:17"><h2>Memoria en Supabase <span>qué usamos de verdad hoy</span></h2><div class="sbx"><div><b>● Postgres</b><br>Lenses, evidencia, indicadores, hipótesis y corridas. Sin duplicados por URL ni por título.</div><div><b>● Row Level Security</b><br>El público lee y pregunta. Solo el motor escribe conocimiento.</div><div><b>● Realtime</b><br>El tablero se llena mientras el motor trabaja.</div><div><b>● Database Functions</b><br>Tendencias, búsqueda de texto y nueva corrida se calculan en SQL.</div><div><b>● pgvector</b><br>Cada titular tiene su embedding. SQL estima cuántas historias son independientes y cuáles repiten el mismo hecho.</div><div class="no"><b>○ Siguiente</b><br>Búsqueda híbrida, Edge Functions, Cron, Queues, Auth, Storage, PostGIS.</div></div></div>
   </div>`;
+  {const g=$('.grid'),k=$('.kpis'),d=document.createElement('div');d.className='divd';d.textContent='Detalle de la investigación';g.appendChild(d);k.style.order=10;k.style.gridColumn='span 12';k.style.margin='0';g.appendChild(k)}
   ['q','force','kind','sent'].forEach(k=>{const el=$('#f_'+k);el.value=flt[k]||'';el.oninput=()=>{flt[k]=el.value;drawEv()}});
   $('#f_clear').onclick=()=>{flt={force:'',kind:'',sent:'',q:'',hyp:null,factor:''};['q','force','kind','sent'].forEach(k=>$('#f_'+k).value='');drawEv()};
   Object.values(charts).forEach(c=>c.dispose());charts={};
@@ -166,7 +191,7 @@ const MT={divergence:'Divergencia de señales',factor:'Factor no considerado',co
 const PV={confirmed:['Premisa comprobada','#4cc38a'],partial:['Premisa parcialmente respaldada','#9bd45a'],reported:['Reportada, no comprobada','#f5a524'],insufficient:['Evidencia insuficiente','#f5a524'],contradicted:['Premisa contradicha','#ff6b6b']};
 function premHtml(L){const p=L.premise;if(!p||!p.claim||!PV[p.verdict])return'';const[v,c]=PV[p.verdict];return `<div class="prem" style="border-color:${c}66;background:${c}12"><span class="b" style="background:${c}">${v}</span><span class="c">Antes de explicar el porqué, comprobamos la premisa: «${esc(p.claim)}»</span><span class="r">${esc(p.reason||'')}</span></div>`}
 function sumHtml(L){if(!L.summary)return'<div class="empty">La síntesis aparece cuando termina la clasificación.</div>';let j;try{j=JSON.parse(L.summary)}catch{return `<div class="sum">${esc(L.summary.replace(/\n\s*\n/g,'\n'))}</div>`}
-  return `<dl class="qa">${[['happening','Qué está pasando'],['why','Por qué podría pasar'],['evidence','Qué dice la evidencia'],['unknown','Qué no sabemos'],['next','Qué investigar ahora']].filter(([k])=>j[k]).map(([k,t])=>`<dt>${t}</dt><dd>${esc(j[k])}</dd>`).join('')}</dl>`}
+  return `<p class="big">${esc(j.happening||'')}</p><dl class="qa">${[['why','Por qué podría pasar'],['evidence','Qué dice la evidencia'],['unknown','Qué no sabemos'],['next','Qué investigar ahora']].filter(([k])=>j[k]).map(([k,t])=>`<dt>${t}</dt><dd>${esc(j[k])}</dd>`).join('')}</dl>`}
 function changed(){const r=D.runs.find(x=>x.finished_at);if(!r)return'';const n=r.stats?.new_items,e=(r.errors||[]).filter(x=>!/^(classify|synthesis|normalize)/.test(x.step)).length;
   return `${D.runs.length>1&&n!=null?`<span style="color:var(--sup)">Corrida ${D.runs.length}: ${n>0?'+'+n+' piezas nuevas':'sin piezas nuevas'}; se conservó todo lo anterior</span>`:''}${e?`<span class="warn">${e} fuente(s) no respondieron; ver abajo</span>`:''}`}
 function indepTxt(){return D.indep?`dominios · <b style="color:var(--ink)">≈${D.indep.independent} historias independientes</b> de ${D.indep.embedded} (similitud en pgvector)`:'dominios; varios pueden repetir un mismo hecho'}
@@ -191,8 +216,13 @@ function drawMentions(){const R=rel().filter(i=>i.published_at);if(!R.length)ret
   mk('c_m').setOption({...base,legend:{top:0,right:0,textStyle:{color:'#8b93a5',fontSize:11},icon:'roundRect',itemWidth:10,itemHeight:10},xAxis:{type:'time',...ax,splitLine:{show:false}},yAxis:{type:'value',minInterval:1,...ax},
     series:Object.keys(by).filter(k=>Object.keys(by[k]).length).map(k=>({name:N[k]?.[0]||k,type:'bar',stack:'a',barMaxWidth:14,itemStyle:{color:N[k]?.[1]||'#888',borderRadius:1},data:Object.entries(by[k]).sort()}))})}
 
-function drawInd(){const inds=D.inds.filter(i=>D.obs[i.id]?.length);if(!inds.length){$('#indtabs').innerHTML='';return none('c_i','Sin indicadores numéricos para este lens todavía')}
-  if(!selInd||!inds.find(i=>i.id===selInd))selInd=(inds.find(i=>i.measure==='price')||inds[0]).id;const I=inds.find(i=>i.id===selInd),o=D.obs[I.id];
+function drawInd(){const inds=D.inds.filter(i=>D.obs[i.id]?.length);if(!inds.length){$('#indtabs').innerHTML='';return none('c_i','Sin indicadores numéricos para esta investigación todavía')}
+  if(!selInd||!inds.find(i=>i.id===selInd))selInd=(inds.find(i=>i.measure==='price')||inds[0]).id;const I=inds.find(i=>i.id===selInd);let o=D.obs[I.id];
+  if(I.frequency==='daily'){const f=new Date(Date.now()-per*864e5).toISOString().slice(0,10),x=o.filter(p=>p[0]>=f);if(x.length>1)o=x}
+  const direct=inds.some(i=>i.measure==='price'),sc=lenses.find(l=>l.id===cur)?.plan?.scope;
+  $('#noind').innerHTML=direct?'':`<div class="warnbox"><b>El indicador que respondería la pregunta no está disponible${sc?.unit?` (${esc(sc.unit)})`:''}.</b> Ninguna fuente conectada lo mide. Las series de abajo son contexto nacional o proxies de atención: no responden la pregunta por sí solas.</div>`;
+  $('#per').innerHTML=I.frequency==='daily'?[7,30,90].map(d=>`<button class="${d===per?'on':''}" data-d="${d}">${d} días</button>`).join(''):'';
+  $('#per').onclick=e=>{if(e.target.dataset.d){per=+e.target.dataset.d;charts.c_i?.dispose();drawInd()}};
   $('#indtabs').innerHTML=inds.map(i=>`<button class="${i.id===selInd?'on':''}" data-i="${i.id}">${esc(i.name.length>38?i.name.slice(0,36)+'…':i.name)}</button>`).join('');
   $('#indtabs').onclick=e=>{if(e.target.dataset.i){selInd=e.target.dataset.i;charts.c_i?.dispose();drawInd()}};
   $('#indsrc').textContent=I.source+' · '+I.frequency;const last=o[o.length-1],first=o[0],ch=first[1]?((last[1]-first[1])/Math.abs(first[1])*100):null;
@@ -209,7 +239,8 @@ function drawForces(){const A=forceAgg(),T={supply:'Oferta',demand:'Demanda obse
 function drawHyps(){if(!D.hyps.length)return $('#hyps').innerHTML='<div class="empty">Las hipótesis aparecen al definir la estrategia</div>';
   const ids=new Set(rel().map(i=>i.id));
   $('#hyps').innerHTML=D.hyps.map((h,i)=>{const s=D.ev.filter(e=>e.hypothesis_id===h.id&&e.stance==='supports'&&ids.has(e.content_item_id)).length,c=D.ev.filter(e=>e.hypothesis_id===h.id&&e.stance==='contradicts'&&ids.has(e.content_item_id)).length,t=s+c;
-    return `<div class="hyp"><p><span class="n">H${i+1}</span>${esc(h.statement)}</p><div class="evb">${t?`${s?`<div class="s" style="flex:${s}" data-h="${h.id}" data-s="supports" title="a favor">${s} a favor</div>`:''}${c?`<div class="c" style="flex:${c}" data-h="${h.id}" data-s="contradicts" title="en contra">${c} en contra</div>`:''}`:'<div class="z">sin evidencia todavía</div>'}</div><small>La separaría de las otras: ${esc(h.would_confirm||'—')}</small></div>`}).join('')+'<div class="note">Conteo de titulares, no probabilidad. Las noticias repetidas y el sesgo de selección inflan los conteos. Las hipótesis pueden ser ciertas a la vez.</div>';
+    const stt=!t?['Evidencia insuficiente','#8b93a5']:(c>=2&&c>=s*.5)?['Evidencia contradictoria','#ff6b6b']:(s>=5&&c<=s*.25)?['Respaldada por titulares','#4cc38a']:['Parcialmente respaldada','#f5a524'];
+    return `<div class="hyp"><p><span class="n">H${i+1}</span>${esc(h.statement)} <span class="pill" style="color:${stt[1]};border-color:${stt[1]}66">${stt[0]}</span></p><div class="evb">${t?`${s?`<div class="s" style="flex:${s}" data-h="${h.id}" data-s="supports" title="a favor">${s} a favor</div>`:''}${c?`<div class="c" style="flex:${c}" data-h="${h.id}" data-s="contradicts" title="en contra">${c} en contra</div>`:''}`:'<div class="z">sin evidencia todavía</div>'}</div><small>La separaría de las otras: ${esc(h.would_confirm||'—')}</small></div>`}).join('')+'<div class="note">Conteo de titulares, no probabilidad. Las noticias repetidas y el sesgo de selección inflan los conteos. Las hipótesis pueden ser ciertas a la vez.</div>';
   $('#hyps').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;flt.hyp={id:b.dataset.h,stance:b.dataset.s};drawEv();$('#evcard').scrollIntoView({behavior:'smooth'})}}
 
 function drawSent(){const m={};rel().filter(i=>i.aspect&&i.sentiment&&i.sentiment!=='undetermined').forEach(i=>{const a=i.aspect.charAt(0).toUpperCase()+i.aspect.slice(1).toLowerCase(),x=m[a]??={positive:0,negative:0,neutral:0,mixed:0,n:0};x[i.sentiment]=(x[i.sentiment]||0)+1;x.n++});
@@ -261,7 +292,11 @@ sb.channel('sm').on('postgres_changes',{event:'*',schema:'public',table:'lenses'
  .on('postgres_changes',{event:'*',schema:'public',table:'indicators'},p=>{if(p.new?.lens_id===cur)soon()})
  .on('postgres_changes',{event:'*',schema:'public',table:'hypotheses'},p=>{if(p.new?.lens_id===cur)soon()})
  .subscribe(s=>{const ok=s==='SUBSCRIBED';$('#dot').classList.toggle('on',ok);$('#livet').textContent=ok?'Realtime en vivo':'conectando'});
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==cur&&lenses.find(l=>l.id===h))pick(h)});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='about')return $('#about').classList.add('on');if(h&&h!==cur&&lenses.find(l=>l.id===h))pick(h)});
+function closeAbout(){$('#about').classList.remove('on')}
+$('#aboutbtn').onclick=()=>$('#about').classList.add('on');$('#aboutx').onclick=closeAbout;addEventListener('keydown',e=>{if(e.key==='Escape')closeAbout()});
+$('#aboutgo').onclick=()=>{closeAbout();const b=lenses.find(l=>l.id==='098e6b2b-d3ca-4eb7-a513-88b727d39fa3')||lenses.find(l=>l.status==='ready');if(b)pick(b.id)};
+if(location.hash==='#about')$('#about').classList.add('on');
 addEventListener('resize',()=>Object.values(charts).forEach(c=>c.resize()));
 loadLenses();
 </script>
