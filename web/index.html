@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SignalMind · Preguntá por cualquier mercado y mirá las fuerzas que lo mueven</title>
-<meta property="og:title" content="SignalMind · Understand the forces shaping tomorrow">
+<meta property="og:title" content="SignalMind · Entendé las fuerzas que dan forma al mañana">
 <meta property="og:description" content="Escribí una pregunta. SignalMind busca fuentes reales, separa hechos de opiniones, ordena oferta y demanda, y enfrenta hipótesis con evidencia a favor y en contra. En vivo sobre Supabase.">
 <meta name="description" content="Escribí una pregunta sobre cualquier mercado. SignalMind busca fuentes reales, separa hechos de opiniones, ordena las fuerzas de oferta y demanda, y enfrenta hipótesis con evidencia a favor y en contra. En vivo sobre Supabase Postgres y Realtime.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -99,13 +99,13 @@ html,body{font-size:15px}h1{font-size:30px}
 </style>
 </head>
 <body>
-<div class="top"><div class="logo">SIGNAL<b>MIND</b></div><div class="tag">Understand the forces shaping tomorrow.</div>
-<div class="live"><span class="dot" id="dot"></span><span id="livet">connecting</span></div><button id="aboutbtn">About SignalMind</button></div>
-<div id="about"><button id="aboutx" aria-label="Close">✕</button><div class="ab"><div class="ab-logo">SIGNAL<b>MIND</b></div><div class="ab-tag">Understand the forces shaping tomorrow.</div>
-<div class="ab-two"><div><h4>The problem</h4><p>Information is everywhere.<br>Understanding is not.</p></div><div><h4>The solution</h4><p class="sm">Ask any question about a changing market or phenomenon. SignalMind discovers signals, connects evidence, challenges assumptions and builds intelligence that evolves over time.</p></div></div>
-<div class="ab-flow"><span>QUESTION</span><i>→</i><span>DISCOVER</span><i>→</i><span>UNDERSTAND</span><i>→</i><span>REMEMBER</span></div>
-<div class="ab-tech"><div><h5>Firecrawl + open data</h5>Discover real-world information.</div><div class="core"><h5>Supabase · the core</h5>Persist, connect, quantify and update intelligence.<small>Postgres · pgvector · Realtime · Row Level Security · Database Functions</small></div><div><h5>LLMs · OpenAI + Claude</h5>Interpret, classify, embed and challenge evidence.</div></div>
-<div class="ab-end">One question. Living intelligence.</div><button class="btn" id="aboutgo">Explore a live investigation →</button></div></div>
+<div class="top"><div class="logo">SIGNAL<b>MIND</b></div><div class="tag">Entendé las fuerzas que dan forma al mañana.</div>
+<div class="live"><span class="dot" id="dot"></span><span id="livet">conectando</span></div><button id="aboutbtn">Sobre SignalMind</button></div>
+<div id="about"><button id="aboutx" aria-label="Close">✕</button><div class="ab"><div class="ab-logo">SIGNAL<b>MIND</b></div><div class="ab-tag">Entendé las fuerzas que dan forma al mañana.</div>
+<div class="ab-two"><div><h4>El problema</h4><p>Hay información por todos lados.<br>Entenderla es otra cosa.</p></div><div><h4>La solución</h4><p class="sm">Hacé cualquier pregunta sobre un mercado o fenómeno que está cambiando. SignalMind descubre señales, conecta evidencia, cuestiona supuestos y construye una inteligencia que crece con el tiempo.</p></div></div>
+<div class="ab-flow"><span>PREGUNTAR</span><i>→</i><span>DESCUBRIR</span><i>→</i><span>ENTENDER</span><i>→</i><span>RECORDAR</span></div>
+<div class="ab-tech"><div><h5>Firecrawl + datos abiertos</h5>Descubre información del mundo real.</div><div class="core"><h5>Supabase · el núcleo</h5>Guarda, conecta, mide y actualiza la inteligencia.<small>Postgres · pgvector · Realtime · Seguridad por filas · Funciones SQL</small></div><div><h5>Modelos de lenguaje · OpenAI + Claude</h5>Interpretan, clasifican y cuestionan la evidencia.</div></div>
+<div class="ab-end">Una pregunta. Inteligencia viva.</div><div id="abplaywrap"><button id="abplay" class="rerun" style="font-size:15px;padding:9px 20px;margin-bottom:14px;border-radius:24px">▶ Escuchar la explicación</button><audio id="abaudio" src="pitch-es.mp3" preload="none"></audio></div><button class="btn" id="aboutgo">Ver una investigación en vivo →</button></div></div>
 <div class="wrap">
 <aside>
   <div><div class="k">Empezá con una pregunta</div>
@@ -120,7 +120,7 @@ html,body{font-size:15px}h1{font-size:30px}
 <script>
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sb=supabase.createClient(window.SM.url,window.SM.key);
-const EX=[['Bienes raíces','¿Por qué están aumentando los precios de los terrenos de playa en El Salvador?'],['Bienes raíces','¿Por qué está aumentando el precio de la vivienda en El Salvador?'],['Mercados','What forces have been driving Bitcoin\'s price over the last 30 days?'],['Economía','¿Por qué están aumentando los precios de los alimentos en Centroamérica?'],['Negocios','¿Qué negocio hace falta en San Salvador?'],['Negocios','¿Qué productos tienen demanda creciente y poca oferta en El Salvador?'],['Tecnología','¿Qué tecnologías están creando nuevas oportunidades de negocio?'],['Sociedad','¿Qué profesiones están ganando demanda en Latinoamérica?']];
+const EX=[['Bienes raíces','¿Por qué están aumentando los precios de los terrenos de playa en El Salvador?'],['Bienes raíces','¿Por qué está aumentando el precio de la vivienda en El Salvador?'],['Mercados','¿Qué fuerzas han movido el precio de Bitcoin en los últimos 30 días?'],['Economía','¿Por qué están aumentando los precios de los alimentos en Centroamérica?'],['Negocios','¿Qué negocio hace falta en San Salvador?'],['Negocios','¿Qué productos tienen demanda creciente y poca oferta en El Salvador?'],['Tecnología','¿Qué tecnologías están creando nuevas oportunidades de negocio?'],['Sociedad','¿Qué profesiones están ganando demanda en Latinoamérica?']];
 $('#ex').innerHTML=EX.map(([c,e])=>`<button type="button" data-q="${esc(e)}"><i>${c}</i>${esc(e)}</button>`).join('');
 $('#ex').onclick=e=>{const b=e.target.closest('button');if(b){$('#q').value=b.dataset.q;$('#q').focus()}};
 let lenses=[],cur=null,D={items:[],inds:[],obs:{},hyps:[],ev:[],trend:[],runs:[]},flt={force:'',kind:'',sent:'',q:'',hyp:null,factor:''},selInd=null,per=90,charts={},fresh=new Set(),timer=null;
@@ -129,7 +129,7 @@ const STL={queued:'en cola',planning:'estrategia',acquiring:'recopilando',classi
 const fmt=n=>n==null?'—':Math.abs(n)>=1e9?(n/1e9).toFixed(2)+' B':Math.abs(n)>=1e6?(n/1e6).toFixed(2)+' M':Math.abs(n)>=1e4?Math.round(n).toLocaleString('en-US'):(+n).toLocaleString('en-US',{maximumFractionDigits:2});
 const dt=s=>s?new Date(s).toLocaleDateString('es-SV',{day:'2-digit',month:'short',year:'2-digit'}):'s/f';
 
-async function loadLenses(){const{data}=await sb.from('lenses').select('*').order('created_at',{ascending:false});lenses=data||[];drawLenses();if(!cur&&lenses.length)pick((location.hash.slice(1)&&lenses.find(l=>l.id===location.hash.slice(1))||lenses.find(l=>l.id==='098e6b2b-d3ca-4eb7-a513-88b727d39fa3')||[...lenses].reverse().find(l=>l.status==='ready')||lenses[0]).id)}
+async function loadLenses(){const{data}=await sb.from('lenses').select('*').order('created_at',{ascending:false});lenses=data||[];drawLenses();if(!cur&&lenses.length)pick((location.hash.slice(1)&&lenses.find(l=>l.id===location.hash.slice(1))||lenses.find(l=>l.id==='1056dcf2-9e61-47b8-808c-25179927974d'&&l.status==='ready')||lenses.find(l=>l.id==='098e6b2b-d3ca-4eb7-a513-88b727d39fa3')||[...lenses].reverse().find(l=>l.status==='ready')||lenses[0]).id)}
 function drawLenses(){$('#lenses').innerHTML=lenses.length?lenses.map(l=>`<button class="lens ${cur===l.id?'sel':''}" data-id="${l.id}"><em class="cat">${esc(CAT[l.plan?.scope?.phenomenon_type]||'Investigación')}${l.plan?.scope?.geography?' · '+esc(l.plan.scope.geography):''}</em>${esc(l.question)}${l.premise?.verdict&&PV[l.premise.verdict]?`<span class="vd" style="color:${PV[l.premise.verdict][1]}">${PV[l.premise.verdict][0]}</span>`:''}<small><span class="st ${l.status}">● ${STL[l.status]||l.status}</span><span>${dt(l.last_run_at||l.created_at)}</span></small></button>`).join(''):'<div class="empty">Sin lenses todavía</div>'}
 $('#lenses').onclick=e=>{const b=e.target.closest('.lens');if(b)pick(b.dataset.id)};
 $('#ask').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim();if(q.length<8)return;$('#go').disabled=true;
@@ -151,7 +151,7 @@ const rel=()=>D.items.filter(i=>i.relevance==null||i.relevance>=1);
 function render(){const L=lenses.find(l=>l.id===cur);if(!L)return;const R=rel(),busy=!['ready','error'].includes(L.status);
   const tot=D.trend.reduce((s,t)=>s+ +t.total,0),l7=D.trend.reduce((s,t)=>s+ +t.last_7d,0),p7=D.trend.reduce((s,t)=>s+ +t.prev_7d,0);
   const g=p7?Math.round(100*(l7-p7)/p7):null,doms=new Set(R.map(i=>i.domain)).size,facts=R.filter(i=>i.evidence_kind==='fact').length,lab=R.filter(i=>i.evidence_kind).length;
-  $('#main').innerHTML=`<div class="hero"><b>Entendé qué está cambiando y qué fuerzas hay detrás.</b> <span>SignalMind no está hecho para darte la razón. Está hecho para ayudarte a descubrir qué es cierto.</span></div><div class="k">Intelligence lens</div><h1>${esc(L.question)}</h1>
+  $('#main').innerHTML=`<div class="hero"><b>Entendé qué está cambiando y qué fuerzas hay detrás.</b> <span>SignalMind no está hecho para darte la razón. Está hecho para ayudarte a descubrir qué es cierto.</span></div><div class="k">Investigación</div><h1>${esc(L.question)}</h1>
   ${scopeHtml(L)}<div class="meta"><span>Creado ${dt(L.created_at)}</span><span>Última corrida ${L.last_run_at?new Date(L.last_run_at).toLocaleString('es-SV'):'—'}</span><span>${D.items.length} piezas guardadas</span>${changed()}${!busy?'<button class="rerun" id="rerun">↻ Volver a investigar</button>':''}</div>${premHtml(L)}
   <div class="prog" style="display:${busy?'block':'none'}">◐ ${esc(STL[L.status]||L.status).toUpperCase()} · ${esc(L.status_note||'Esperando al motor')}</div>
   <div class="kpis">
@@ -291,11 +291,12 @@ sb.channel('sm').on('postgres_changes',{event:'*',schema:'public',table:'lenses'
  .on('postgres_changes',{event:'*',schema:'public',table:'content_items'},p=>{if(p.new?.lens_id===cur){if(p.eventType==='INSERT')fresh.add(p.new.id);soon()}})
  .on('postgres_changes',{event:'*',schema:'public',table:'indicators'},p=>{if(p.new?.lens_id===cur)soon()})
  .on('postgres_changes',{event:'*',schema:'public',table:'hypotheses'},p=>{if(p.new?.lens_id===cur)soon()})
- .subscribe(s=>{const ok=s==='SUBSCRIBED';$('#dot').classList.toggle('on',ok);$('#livet').textContent=ok?'Realtime en vivo':'conectando'});
+ .subscribe(s=>{const ok=s==='SUBSCRIBED';$('#dot').classList.toggle('on',ok);$('#livet').textContent=ok?'En vivo':'conectando'});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='about')return $('#about').classList.add('on');if(h&&h!==cur&&lenses.find(l=>l.id===h))pick(h)});
-function closeAbout(){$('#about').classList.remove('on')}
+function closeAbout(){$('#about').classList.remove('on');$('#abaudio').pause()}
+{const au=$('#abaudio'),bt=$('#abplay');bt.onclick=()=>{au.paused?au.play():au.pause()};au.onplay=()=>bt.textContent='❚❚ Pausar';au.onpause=au.onended=()=>bt.textContent='▶ Escuchar la explicación';au.onerror=()=>{$('#abplaywrap').style.display='none'}}
 $('#aboutbtn').onclick=()=>$('#about').classList.add('on');$('#aboutx').onclick=closeAbout;addEventListener('keydown',e=>{if(e.key==='Escape')closeAbout()});
-$('#aboutgo').onclick=()=>{closeAbout();const b=lenses.find(l=>l.id==='098e6b2b-d3ca-4eb7-a513-88b727d39fa3')||lenses.find(l=>l.status==='ready');if(b)pick(b.id)};
+$('#aboutgo').onclick=()=>{closeAbout();const b=lenses.find(l=>l.id==='1056dcf2-9e61-47b8-808c-25179927974d'&&l.status==='ready')||lenses.find(l=>l.id==='098e6b2b-d3ca-4eb7-a513-88b727d39fa3')||lenses.find(l=>l.status==='ready');if(b)pick(b.id)};
 if(location.hash==='#about')$('#about').classList.add('on');
 addEventListener('resize',()=>Object.values(charts).forEach(c=>c.resize()));
 loadLenses();
