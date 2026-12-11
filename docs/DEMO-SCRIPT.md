@@ -21,7 +21,7 @@ Preparación: abrir https://signalmind-swart.vercel.app. Dejar el worker corrien
 6. Pulsar **Volver a investigar**: "El sistema tiene memoria. Conserva la evidencia anterior, clasifica solo lo nuevo y dice cuántas piezas nuevas encontró."
 
 ## 2:30 a 3:00 — Qué es real y qué sigue (30 s)
-"Hoy es real: fuentes, series, premisa, clasificación y métricas en Postgres, con Realtime, RLS y funciones de Supabase. Aún no está: el worker corre en mi laptop con Claude local. Sigue: Edge Functions con Cron y Queues, embeddings con pgvector, texto completo, precios de inmuebles y cuentas privadas. Y un límite honesto: 'hecho' significa que lo reporta el medio, no que lo verificamos."
+"Hoy es real: fuentes, series, premisa, clasificación y métricas en Postgres, con Realtime, RLS, pgvector y funciones de Supabase. Aún no está: el worker corre en mi laptop con Claude local. Sigue: Edge Functions con Cron y Queues, embeddings con pgvector, texto completo, precios de inmuebles y cuentas privadas. Y un límite honesto: 'hecho' significa que lo reporta el medio, no que lo verificamos."
 
 ## Si algo falla
 - Si una fuente no responde, el lens termina como parcial y la interfaz muestra el fallo. Eso es parte del diseño.

@@ -39,7 +39,7 @@ One collected source item (a headline). Unique on `(lens_id, url_hash)`.
 | factor, aspect | Short labels |
 | sentiment | `positive`, `negative`, `neutral`, `mixed`, `undetermined` |
 | entities | `text[]`, up to 4 |
-| embedding | `vector(384)`. Reserved for gte-small. Empty today. |
+| embedding | `vector(384)`. OpenAI `text-embedding-3-small` of the headline. Used by `lens_independence` and `similar_items`. |
 | fts | Generated `tsvector` (config `simple`) on the title |
 
 Indexes: `(lens_id, published_at desc)`, GIN on `fts`.

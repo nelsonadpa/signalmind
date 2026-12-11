@@ -56,8 +56,8 @@ flowchart LR
 | Realtime | **Used** | `postgres_changes` on `lenses`, `content_items`, `indicators`, `hypotheses` |
 | Database Functions and views | **Used** | `lens_trend`, `search_lens` (full-text only), `request_refresh`, `is_worker`; views `v_mentions_daily`, `v_forces` |
 | Data API | **Used** | PostgREST for tables and RPC for functions |
-| pgvector | Not yet | Extension enabled and column exists. No embeddings are generated. |
-| Hybrid Search | Not yet | Needs embeddings |
+| pgvector | Used | Each headline gets an OpenAI `text-embedding-3-small` embedding (384 dims). SQL functions `lens_independence` (estimate of independent stories by cosine distance) and `similar_items` use it. See `supabase/v3_pgvector_independence.sql`. |
+| Hybrid Search | Not yet | Embeddings and full-text exist separately; they are not combined in one query yet |
 | Edge Functions | Not yet | The worker runs on a laptop |
 | Cron | Not yet | |
 | Queues | Not yet | |
@@ -79,8 +79,8 @@ flowchart LR
 | Live dashboard through Supabase Realtime | Real |
 | Full-text search in Postgres | Real |
 | Worker runs in the cloud (Edge Function, Cron, Queues) | **Not built.** It runs on a laptop. |
-| LLM provider | Local `claude -p` CLI. **Not OpenAI**, not an API in the cloud. |
-| Embeddings and semantic search | **Not built.** The `vector(384)` column exists but is empty. |
+| LLM provider | Labels and synthesis: local `claude -p` CLI. Embeddings: OpenAI API. |
+| Embeddings and semantic search | Embeddings are generated and used to estimate independent stories. Semantic search in the UI is **not built**. The 0.25 cosine threshold is a first guess, not calibrated. |
 | Full article text | **Not built.** Classification reads headlines only. |
 | Auth, multi-user, private lenses | **Not built.** Everyone can read every lens. |
 | Bayesian engine, simulations, MiroFish | **Not built.** Hypotheses are a qualitative matrix. |
@@ -137,7 +137,7 @@ These rules are in the prompts, the schema and the UI.
 - The worker runs on a laptop. It is not an Edge Function or a cron job yet.
 - The LLM step uses the local `claude -p` CLI.
 - Classification still reads headlines only. A headline alone is often "undetermined".
-- pgvector is enabled, but no embeddings are generated.
+- pgvector is in use for story independence only. The similarity threshold is not calibrated, and there is no semantic search in the UI.
 - No auth. Anyone can read lenses and submit a question.
 - GDELT was rate-limited from the venue network during the build. Current data comes from Google News RSS, Firecrawl, Hacker News, CoinGecko, World Bank and Wikimedia.
 - `fact` means reported by the outlet. It is not verified by SignalMind.
