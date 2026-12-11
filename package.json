@@ -1,0 +1,3 @@
+{ "name": "signalmind", "version": "0.1.0", "private": true, "type": "module",
+  "scripts": { "worker": "node worker/worker.mjs", "refresh": "node worker/worker.mjs --refresh" },
+  "dependencies": { "@supabase/supabase-js": "^2.45.0" } }
