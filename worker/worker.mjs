@@ -46,8 +46,8 @@ const domainOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, '')
 const setStatus = (id, status, status_note) => db.from('lenses').update({ status, status_note }).eq('id', id);
 
 // ---------- Connectors (each returns normalized items with provenance) ----------
-async function hackerNews(q) {
-  const since = Math.floor(Date.now() / 1000) - 90 * 86400;
+async function hackerNews(q, days = 90) {
+  const since = Math.floor(Date.now() / 1000) - days * 86400;
   const j = await getJson(`https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(q)}&tags=story&hitsPerPage=40&numericFilters=created_at_i>${since}`);
   return j.hits.filter((h) => h.title).map((h) => ({
     connector: 'hackernews', measure: 'digital_conversation', language: 'en',
@@ -67,9 +67,9 @@ async function gdelt(q, lang) {
     published_at: a.seendate ? a.seendate.replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/, '$1-$2-$3T$4:$5:$6Z') : null,
   }));
 }
-async function googleNews(q, lang) {
+async function googleNews(q, lang, days = 90) {
   const loc = lang === 'es' ? 'hl=es-419&gl=SV&ceid=SV:es-419' : 'hl=en-US&gl=US&ceid=US:en';
-  const r = await fetch(`https://news.google.com/rss/search?q=${encodeURIComponent(q + ' when:90d')}&${loc}`, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20000) });
+  const r = await fetch(`https://news.google.com/rss/search?q=${encodeURIComponent(q + ` when:${days}d`)}&${loc}`, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20000) });
   const xml = await r.text();
   const un = (s) => s.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
   return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, 45).map((m) => {
@@ -102,6 +102,7 @@ const day = (ms) => new Date(ms).toISOString().slice(0, 10);
 async function coingecko(lens_id, coin) {
   const j = await getJson(`https://api.coingecko.com/api/v3/coins/${coin}/market_chart?vs_currency=usd&days=90&interval=daily`, 2);
   await saveIndicator(lens_id, { key: `price_${coin}`, name: `${coin} price`, measure: 'price', source: 'CoinGecko', source_url: `https://www.coingecko.com/en/coins/${coin}`, unit: 'USD', frequency: 'daily', coverage: 'Global, last 90 days', methodology: 'Volume-weighted average across exchanges tracked by CoinGecko (public API).', limitations: 'Aggregated quote, not one exchange. Daily points; intraday moves are not visible.' }, j.prices.map(([t, v]) => ({ observed_at: day(t), value: v })));
+  await saveIndicator(lens_id, { key: `mcap_${coin}`, name: `${coin} market capitalization`, measure: 'economic', source: 'CoinGecko', source_url: `https://www.coingecko.com/en/coins/${coin}`, unit: 'USD', frequency: 'daily', coverage: 'Global, last 90 days', methodology: 'Price multiplied by circulating supply, as computed by CoinGecko.', limitations: 'Depends on the circulating-supply estimate.' }, (j.market_caps || []).map(([t, v]) => ({ observed_at: day(t), value: v })));
   await saveIndicator(lens_id, { key: `volume_${coin}`, name: `${coin} traded volume`, measure: 'economic', source: 'CoinGecko', source_url: `https://www.coingecko.com/en/coins/${coin}`, unit: 'USD / 24h', frequency: 'daily', coverage: 'Global, last 90 days', methodology: 'Sum of reported 24h volume across tracked exchanges.', limitations: 'Exchange-reported volume can include wash trading.' }, j.total_volumes.map(([t, v]) => ({ observed_at: day(t), value: v })));
 }
 async function wikiViews(lens_id, article, lang) {
@@ -114,6 +115,13 @@ async function worldBank(lens_id, country, code) {
   const rows = (j[1] || []).filter((r) => r.value != null);
   if (!rows.length) return;
   await saveIndicator(lens_id, { key: `wb_${country}_${code}`, name: `${rows[0].indicator.value} · ${rows[0].country.value}`, measure: 'economic', source: 'World Bank Open Data', source_url: `https://data.worldbank.org/indicator/${code}?locations=${rows[0].country.id}`, unit: 'see indicator name', frequency: 'annual', coverage: rows[0].country.value, methodology: `World Bank indicator ${code}.`, limitations: `Annual and published with delay. Latest year available: ${rows[0].date}. It does not show the current year.` }, rows.map((r) => ({ observed_at: `${r.date}-12-31`, value: r.value })));
+}
+async function fred(lens_id, id) {
+  id = String(id).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const r = await fetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=${day(Date.now() - 120 * 864e5)}`, { headers: UA, signal: AbortSignal.timeout(20000) });
+  const rows = (await r.text()).trim().split('\n').slice(1).map((l) => l.split(',')).filter((c) => c[1] && c[1] !== '.' && isFinite(+c[1]));
+  if (!r.ok || !rows.length) throw new Error(`FRED ${id}: no data`);
+  await saveIndicator(lens_id, { key: `fred_${id}`, name: `FRED ${id}`, measure: 'economic', source: 'FRED, Federal Reserve Bank of St. Louis', source_url: `https://fred.stlouisfed.org/series/${id}`, unit: 'see FRED series page', frequency: 'daily', coverage: 'United States', methodology: `Official series ${id} as published by FRED.`, limitations: 'Macro context for the United States. It does not measure this market directly.' }, rows.map((c) => ({ observed_at: c[0], value: +c[1] })));
 }
 async function gdeltTimeline(lens_id, q) {
   const wait = 6000 - (Date.now() - lastGdelt); if (wait > 0) await sleep(wait);
@@ -143,11 +151,15 @@ Return JSON with:
 - "coingecko_id": CoinGecko coin id (e.g. "bitcoin") only if the question is about a crypto asset, else null.
 - "wikipedia": up to 3 objects {"lang":"en"|"es","article":"Exact_Article_Title"} that exist on Wikipedia and work as attention proxies.
 - "world_bank": up to 4 objects {"country":"ISO3","code":"WB indicator code"} relevant to the question (examples: ST.INT.ARVL tourism arrivals, BX.KLT.DINV.CD.WD FDI inflows, BX.TRF.PWKR.CD.DT remittances, FR.INR.LEND lending rate, FP.CPI.TOTL.ZG inflation, NY.GDP.PCAP.CD GDP per capita). Empty array when no country applies.
+- "scope": {"object": what is investigated, "phenomenon_type": "financial" | "real_estate" | "commercial" | "technology" | "social" | "economic", "market": market or industry, "geography": "global" or the specific place (never assume El Salvador; use only what the question says), "period_days": the time window in days that the question asks for (default 90), "unit": the unit that would measure the phenomenon directly (e.g. "USD per BTC", "USD per m2"), "intent": "understand" | "opportunity" | "decision" | "hypothesis" | "monitor" | "scenarios", "variables": up to 6 variables that matter for this type of phenomenon}. Use the language of the question for the texts.
+- "fred_series": for financial or macro questions, up to 3 FRED series ids that matter (e.g. "DFF" fed funds rate, "DGS10" 10-year Treasury yield, "DTWEXBGS" dollar index). Else [].
+- If the phenomenon is global, write the news queries in English and search globally. If it is local, restrict queries to that market.
 - "is_market": true when supply and demand analysis applies.
 - "premise": the factual claim that the question takes for granted, as one sentence in the language of the question (example: "Los precios de X están subiendo"), or null when the question assumes nothing.
 - "place": the country or region the question is about, or null.
 - "hypotheses": 3 competing, testable explanations (one sentence each, same language as the question), each as {"statement": "...", "would_confirm": "one future observation that would separate this hypothesis from the others"}.
 - "missing_data": 3 to 5 data sets that we would need to test the hypotheses and that public news cannot give (same language as the question).`, 'sonnet');
+  const P = Math.max(14, Math.min(365, plan.scope?.period_days | 0 || 90));
   let hyps;
   if (incremental) {
     // Re-investigation: keep the strategy, the hypotheses and all previous evidence. Only add what is new.
@@ -164,14 +176,15 @@ Return JSON with:
   await setStatus(lens.id, 'acquiring', 'Collecting real sources and indicators');
   const indicatorJobs = Promise.all([
     plan.coingecko_id && safe('coingecko', () => coingecko(lens.id, plan.coingecko_id)),
+    ...(plan.fred_series || []).slice(0, 3).map((f) => safe(`fred:${f}`, () => fred(lens.id, f))),
     ...(plan.wikipedia || []).slice(0, 3).map((w) => safe(`wikipedia:${w.article}`, () => wikiViews(lens.id, w.article, w.lang))),
     ...(plan.world_bank || []).slice(0, 4).map((w) => safe(`worldbank:${w.code}`, () => worldBank(lens.id, w.country, w.code))),
   ]);
   const qs = (plan.news_queries || []).slice(0, 4);
   const batches = await Promise.all([
-    ...qs.map((q, i) => safe(`googlenews:${q}`, () => googleNews(q, plan.query_langs?.[i] || 'es'))),
+    ...qs.map((q, i) => safe(`googlenews:${q}`, () => googleNews(q, plan.query_langs?.[i] || 'es', P))),
     ...qs.slice(0, 2).map((q) => safe(`firecrawl:${q}`, () => firecrawlSearch(q))),
-    plan.hn_query && safe('hackernews', () => hackerNews(plan.hn_query)),
+    plan.hn_query && safe('hackernews', () => hackerNews(plan.hn_query, P)),
     safe('gdelt', async () => { const a = await gdelt(plan.gdelt_query); await safe('gdelt_timeline', () => gdeltTimeline(lens.id, plan.gdelt_query)); return a; }),
   ]);
   // normalize + dedupe (same URL, or same normalized title = syndicated copy)
@@ -253,6 +266,11 @@ Be strict: a headline supports a hypothesis only when it reports something that 
   const { data: top } = await db.from('content_items').select('title, domain, evidence_kind, force, factor, sentiment, speaker').eq('lens_id', lens.id).gte('relevance', 2).order('published_at', { ascending: false }).limit(70);
   const { data: trend } = await db.rpc('lens_trend', { p_lens: lens.id });
   const { data: inds } = await db.from('indicators').select('name, measure, source, frequency, coverage').eq('lens_id', lens.id);
+  const changes = [];
+  for (const ind of (await db.from('indicators').select('id, name, frequency').eq('lens_id', lens.id).eq('frequency', 'daily')).data || []) {
+    const { data: o } = await db.from('indicator_observations').select('observed_at, value').eq('indicator_id', ind.id).gte('observed_at', day(Date.now() - P * 864e5)).order('observed_at');
+    if (o?.length > 5 && +o[0].value) changes.push({ series: ind.name, from: o[0].observed_at, to: o.at(-1).observed_at, first: +o[0].value, last: +o.at(-1).value, change_pct: Math.round(1000 * (o.at(-1).value - o[0].value) / Math.abs(o[0].value)) / 10 });
+  }
   const syn = await safe('synthesis', () => llmJson(`You write the executive brief of an intelligence engine. It does not exist to agree with the user. It exists to find what is true.
 Language of every text: the language of the question. Question: "${lens.question.replace(/["<>]/g, '')}"
 Premise that the question takes for granted: ${plan.premise ? `"${String(plan.premise).replace(/["<>]/g, '')}"` : 'none'}
@@ -269,8 +287,10 @@ Return JSON: {"premise_verdict": "...", "premise_reason": "max 35 words, say exa
  "happening": "What is happening, max 35 words", "why": "Why it might be happening: main candidate forces, as possibilities, max 40 words",
  "evidence": "What the evidence says, including the strongest contradicting signal, max 40 words",
  "unknown": "What we do not know, max 30 words", "next": "What to investigate next: one concrete data set or source, max 30 words",
+ "divergences": [0 to 3 strings, max 30 words each: places where two of the computed series below move in different directions, or where the dominant narrative of the headlines does not match a computed series. Use only the computed numbers. Say they are signals to investigate, not predictions. Empty array when the series do not allow it.],
  "missing": [3 objects {"type": "factor" | "contradiction" | "opportunity" | "source" | "question", "text": "max 28 words"}: things the user did not ask and should know. Opportunities are research hypotheses, never validated businesses.]}
 Metrics from Postgres (headline counts; small counts are not trends): ${JSON.stringify(trend)}
+Computed changes over the last ${P} days (from stored observations, computed in code): ${JSON.stringify(changes)}
 Indicators stored: ${JSON.stringify(inds)}
 Headlines [kind|force|factor|sentiment|speaker]:
 ${(top || []).map((t) => `[${t.evidence_kind}|${t.force}|${t.factor}|${t.sentiment}|${t.speaker}] ${t.title} (${t.domain})`).join('\n')}`, 'sonnet'));
@@ -278,7 +298,7 @@ ${(top || []).map((t) => `[${t.evidence_kind}|${t.force}|${t.factor}|${t.sentime
   if (syn) {
     upd.summary = JSON.stringify({ happening: syn.happening, why: syn.why, evidence: syn.evidence, unknown: syn.unknown, next: syn.next });
     upd.premise = { claim: plan.premise || null, verdict: syn.premise_verdict, reason: syn.premise_reason };
-    upd.insights = (syn.missing || []).slice(0, 4);
+    upd.insights = [...(syn.divergences || []).slice(0, 3).map((t) => ({ type: 'divergence', text: t })), ...(syn.missing || []).slice(0, 4)];
   }
   await db.from('lenses').update(upd).eq('id', lens.id);
   await db.from('ingestion_runs').update({ finished_at: new Date().toISOString(), status: errors.length ? 'partial' : 'ok', stats, errors }).eq('id', run.id);
@@ -298,5 +318,6 @@ async function tick() {
   }
 }
 if (process.argv[2] === '--refresh') { await db.from('lenses').update({ status: 'queued' }).eq('status', 'ready'); }
+await db.from('lenses').update({ status: 'queued', status_note: 'Reanudando' }).in('status', ['planning', 'acquiring', 'classifying']);   // resume runs cut by a restart
 console.log('SignalMind worker watching', SUPABASE_URL);
 for (;;) { await tick().catch((e) => console.error('tick', e.message)); await sleep(3000); }
