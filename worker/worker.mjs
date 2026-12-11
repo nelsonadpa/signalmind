@@ -220,6 +220,25 @@ Return JSON {"status": "resolved" | "partial" | "unresolved" ("resolved" only wh
   }
 }
 
+// A source proposed by the public. Firecrawl reads the page on its servers: this laptop never opens a user-supplied URL.
+async function runSource(s) {
+  await db.from('source_suggestions').update({ status: 'running' }).eq('id', s.id);
+  const fail = (note) => db.from('source_suggestions').update({ status: 'error', note }).eq('id', s.id);
+  try {
+    if (!FIRECRAWL_KEY) return fail('Lector de páginas no disponible');
+    const r = await fetch('https://api.firecrawl.dev/v2/scrape', { method: 'POST', headers: { Authorization: `Bearer ${FIRECRAWL_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ url: s.url, formats: ['markdown'], onlyMainContent: true }), signal: AbortSignal.timeout(60000) });
+    const j = await r.json(); const d = j.data || {}; const m = d.metadata || {};
+    const title = String(m.title || m.ogTitle || '').trim();
+    if (!j.success || !title) return fail('No se pudo leer la página');
+    const snippet = String(m.description || m.ogDescription || d.markdown || '').replace(/\s+/g, ' ').slice(0, 400) || null;
+    const { data: ins } = await db.from('content_items').upsert([{ lens_id: s.lens_id, connector: 'user_source', measure: 'media_coverage', url: s.url, title: title.slice(0, 400), domain: domainOf(s.url), published_at: null, snippet }], { onConflict: 'lens_id,url_hash', ignoreDuplicates: true }).select('id');
+    if (!ins?.length) { await db.from('source_suggestions').update({ status: 'done', note: 'Esta fuente ya estaba en la investigación' }).eq('id', s.id); return; }
+    await db.from('source_suggestions').update({ status: 'done', note: title.slice(0, 160) }).eq('id', s.id);
+    await db.from('lenses').update({ status: 'queued', status_note: 'Integrando una fuente propuesta' }).eq('id', s.lens_id).in('status', ['ready', 'error']);
+    console.log(`◆ fuente propuesta: ${domainOf(s.url)}`);
+  } catch (e) { console.log('  ✗ source', e.message); await fail('No se pudo leer la página'); }
+}
+
 // ---------- Pipeline ----------
 async function runLens(lens) {
   const errors = []; const stats = {};
@@ -387,6 +406,8 @@ Return JSON: {"premise_verdict": "...", "premise_reason": "max 35 words, say exa
  "evidence": "What the evidence says, including the strongest contradicting signal, max 40 words",
  "unknown": "What we do not know, max 30 words", "next": "What to investigate next: one concrete data set or source, max 30 words",
  "panel": {"experts": [3 objects {"role": "short role name", "view": "the position this expert defends, max 30 words"}], "disagreements": [1 to 3 strings, max 28 words each: where they disagree and why], "agreement": "where the three agree after the debate, max 35 words"},
+ "binary": {"question": "the user's question rewritten in Spanish as ONE closed yes/no question with place and period, answerable with evidence (for example: ¿Subió el precio de la canasta básica en El Salvador en 2026?). null when the question cannot be reduced to yes/no", "p_yes": [3 numbers between 0.02 and 0.98, in the same order as panel.experts: each expert's own probability that the answer is yes, given ONLY the evidence listed here. An expert with thin evidence stays near 0.5], "basis": "max 25 words: the evidence that moves the estimate most"},
+ "outcomes": [ONLY when binary.question is null (open questions such as "why" or "which"): 2 to 4 objects {"label": "one possible answer in Spanish, max 8 words, mutually exclusive with the others; the last one may be 'Otra causa'", "p": [3 numbers between 0.02 and 0.98, one per expert: probability that this is the MAIN answer]}. Empty array when binary.question is given],
  "divergences": [0 to 3 strings, max 30 words each: places where two of the computed series below move in different directions, or where the dominant narrative of the headlines does not match a computed series. Use only the computed numbers. Say they are signals to investigate, not predictions. Empty array when the series do not allow it.],
  "missing": [3 objects {"type": "factor" | "contradiction" | "opportunity" | "source" | "question", "text": "max 28 words"}: things the user did not ask and should know. Opportunities are research hypotheses, never validated businesses.]}
 Metrics from Postgres (headline counts; small counts are not trends): ${JSON.stringify(trend)}
@@ -397,7 +418,24 @@ Headlines [kind|force|factor|sentiment|speaker]:
 ${(top || []).map((t) => `[${t.evidence_kind}|${t.force}|${t.factor}|${t.sentiment}|${t.speaker}] ${t.title} (${t.domain})`).join('\n')}`, 'sonnet'));
   const upd = { status: 'ready', status_note: null, last_run_at: new Date().toISOString() };
   if (syn) {
-    upd.summary = JSON.stringify({ happening: syn.happening, why: syn.why, evidence: syn.evidence, unknown: syn.unknown, next: syn.next, panel: syn.panel || null });
+    // Most likely answer: prior 50 %, the three experts' estimates are averaged in log-odds, and the size of the update is capped by how solid the evidence is.
+    let binary = null;
+    const ps = (syn.binary?.p_yes || []).map(Number).filter((x) => x > 0 && x < 1);
+    if (syn.binary?.question && ps.length >= 2) {
+      const K = { confirmed: 1, contradicted: 1, partial: 0.8, none: 0.8, reported: 0.6, insufficient: 0.35 }[syn.premise_verdict] ?? 0.5;
+      const lo = ps.reduce((a, x) => a + Math.log(x / (1 - x)), 0) / ps.length * K;
+      const p = Math.min(0.95, Math.max(0.05, 1 / (1 + Math.exp(-lo))));
+      binary = { question: String(syn.binary.question).slice(0, 200), p_yes: Math.round(p * 100) / 100, experts: ps.map((x) => Math.round(x * 100) / 100), weight: K, basis: syn.binary.basis || null };
+    }
+    let outcomes = null;
+    const oc = (syn.outcomes || []).filter((o) => o?.label && Array.isArray(o.p) && o.p.length).slice(0, 4);
+    if (!binary && oc.length >= 2) {
+      const K = { confirmed: 1, contradicted: 1, partial: 0.8, none: 0.8, reported: 0.6, insufficient: 0.35 }[syn.premise_verdict] ?? 0.5;
+      const raw = oc.map((o) => { const v = o.p.map(Number).filter((x) => x > 0 && x < 1); return v.length ? v.reduce((a, x) => a + x, 0) / v.length : 0.1; });
+      const tot = raw.reduce((a, x) => a + x, 0) || 1; const u = 1 / oc.length;
+      outcomes = oc.map((o, i) => ({ label: String(o.label).slice(0, 80), p: Math.round((u + (raw[i] / tot - u) * K) * 100) / 100 })).sort((a, b) => b.p - a.p);
+    }
+    upd.summary = JSON.stringify({ binary, outcomes, happening: syn.happening, why: syn.why, evidence: syn.evidence, unknown: syn.unknown, next: syn.next, panel: syn.panel || null });
     upd.premise = { claim: plan.premise || null, verdict: syn.premise_verdict, reason: syn.premise_reason };
     upd.insights = [...(syn.divergences || []).slice(0, 3).map((t) => ({ type: 'divergence', text: t })), ...(syn.missing || []).slice(0, 4)];
   }
@@ -421,11 +459,14 @@ async function tick() {
   }
   const { data: gaps } = await db.from('gap_requests').select('*').eq('status', 'queued').order('created_at').limit(2);
   for (const g of gaps || []) { if (busyG.has(g.id) || busyG.size >= 2) continue; busyG.add(g.id); runGap(g).finally(() => busyG.delete(g.id)); }
+  const { data: srcs } = await db.from('source_suggestions').select('*').eq('status', 'queued').order('created_at').limit(2);
+  for (const s of srcs || []) { if (busyG.has(s.id) || busyG.size >= 2) continue; busyG.add(s.id); runSource(s).finally(() => busyG.delete(s.id)); }
 }
 if (process.argv[2] === '--snapshot') { for (const l of (await db.from('lenses').select('id, question').eq('status', 'ready')).data) { await snapshot(l.id, null, 'seed'); console.log('snapshot', l.question.slice(0, 50)); } process.exit(0); }
 if (process.argv[2] === '--embed') { for (const l of (await db.from('lenses').select('id, question')).data) console.log(l.question.slice(0, 50), await embedLens(l.id)); process.exit(0); }
 if (process.argv[2] === '--refresh') { await db.from('lenses').update({ status: 'queued' }).eq('status', 'ready'); }
 await db.from('lenses').update({ status: 'queued', status_note: 'Reanudando' }).in('status', ['planning', 'acquiring', 'classifying']);   // resume runs cut by a restart
 await db.from('gap_requests').update({ status: 'queued' }).eq('status', 'running');
+await db.from('source_suggestions').update({ status: 'queued' }).eq('status', 'running').then(() => {}, () => {});
 console.log('SignalMind worker watching', SUPABASE_URL);
 for (;;) { await tick().catch((e) => console.error('tick', e.message)); await sleep(3000); }

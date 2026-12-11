@@ -240,3 +240,16 @@ docs/                                  arquitectura, modelo de datos, hoja de ru
 ## Cierre
 
 SignalMind no está hecho para darte la razón. Está hecho para ayudarte a descubrir qué es cierto. Por eso revisa la premisa antes de explicar causas, separa la promoción de la demanda y declara los límites de cada serie.
+
+## Preguntas tipo mercado de predicción (v5)
+
+SignalMind toma el formato de un mercado de predicción y cambia la apuesta por evidencia.
+
+- **Respuesta más probable.** El sistema reescribe la pregunta como una pregunta cerrada de sí o no y muestra una probabilidad. El cálculo parte de 50 %, promedia la estimación de tres perspectivas simuladas por IA y se acerca a 50 % cuando la evidencia es débil. Es una estimación sin calibrar. No es una medición ni un pronóstico.
+- **Preguntas abiertas.** Cuando la pregunta no se reduce a sí o no, el sistema muestra de dos a cuatro respuestas posibles, cada una con su probabilidad.
+- **Voto del público.** Cada navegador vota sí o no una vez por pregunta. El voto es una referencia y no cambia la respuesta basada en fuentes.
+- **Seguidores.** Cada pregunta muestra cuántos navegadores la siguen. Explorar muestra "Lo más seguido".
+- **Sin preguntas repetidas.** Al escribir, la página muestra las preguntas parecidas que ya existen. La comparación es por palabras y solo ocurre en la página; el servidor todavía no la impone.
+- **Fuentes propuestas.** Cualquier persona propone un enlace para una pregunta. Firecrawl lee la página, el sistema la guarda como contenido no confiable y la clasifica en la siguiente corrida.
+
+Límites: los votos y los seguidores son anónimos, sin cuentas, y una persona con varios navegadores puede votar varias veces. SQL: `supabase/v5_followers.sql`.
