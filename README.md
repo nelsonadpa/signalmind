@@ -10,13 +10,13 @@ Entendé qué está cambiando, descubrí las fuerzas detrás del cambio y decid�
 - Presentación en pantalla completa: https://signalmind-swart.vercel.app/#about
 - Documentación: [Arquitectura](docs/ARCHITECTURE.md) · [Modelo de datos](docs/DATA-MODEL.md) · [Hoja de ruta](docs/ROADMAP.md) · [Guion de demo](docs/DEMO-SCRIPT.md)
 
-Construido en solitario en el **Supabase Builder Day San Salvador, 10 de diciembre de 2026**, en 90 minutos.
+Construido por una persona, con Claude Code como agente de programación, en el **Supabase Builder Day San Salvador, 10 de diciembre de 2026**, dentro de la ventana de 90 minutos.
 
 ## Resumen
 
 - **El problema.** Entender un mercado cuesta horas de lectura. Casi nadie separa un hecho de una promoción ni guarda la evidencia.
 - **Qué hace.** Escribís una pregunta, que llamamos un Lente de inteligencia (Intelligence Lens). SignalMind la convierte en un plan, recolecta fuentes e indicadores reales y los guarda en Supabase.
-- **Cómo lo hace.** Un worker planifica, recolecta, etiqueta con un modelo de lenguaje (LLM) y sintetiza. Postgres calcula todas las métricas.
+- **Cómo lo hace.** Un worker planifica, recolecta, etiqueta con un modelo de lenguaje (LLM) y sintetiza. Los números salen de las fuentes y de cálculos en código y en SQL, nunca del modelo.
 - **Qué ves.** Un tablero que abre con "La respuesta" y se actualiza en vivo con Supabase Realtime.
 - **Qué lo distingue.** Antes de explicar causas, SignalMind revisa si la premisa de tu pregunta es cierta.
 - **Qué falta.** El worker corre en una laptop y no hay cuentas de usuario. La sección "Límites" lo detalla.
@@ -45,17 +45,18 @@ flowchart LR
   L & C & I & H -->|Supabase Realtime| UI[Tablero]
 ```
 
-El modelo etiqueta; Postgres calcula. Esa división gobierna todo el diseño.
+El modelo etiqueta y redacta; no produce datos. Los números salen de las fuentes, de SQL (`lens_trend`, `lens_independence`) y de cálculos simples en el worker y en el tablero. Esa división gobierna todo el diseño.
 
 ## Qué ves en el tablero
 
 - **La respuesta.** La síntesis abre la página. Usa solo la evidencia guardada. Las fuerzas son candidatas, no causas probadas.
+- **Mesa de tres expertos.** Antes de escribir la respuesta, el modelo simula un debate entre tres expertos con posturas distintas; uno siempre es un escéptico que audita la evidencia. El tablero muestra sus posturas, dónde no están de acuerdo y en qué coinciden. Es un debate simulado por un solo modelo, no una verificación independiente.
 - **Alcance.** Objeto, tipo de fenómeno, geografía, período, unidad y propósito, derivados de tu pregunta.
 - **Premisa.** Un veredicto sobre el hecho que la pregunta da por cierto.
 - **Indicador principal.** Un gráfico con botones de 7, 30 y 90 días.
 - **Comparación.** Un gráfico con índice 100 que pone series de unidades distintas en una sola escala.
 - **Divergencias.** Señales donde dos series se mueven distinto o donde la narrativa no coincide con los datos.
-- **Fuerzas.** Oferta, demanda, expectativas y externas, con conteo de piezas independientes.
+- **Fuerzas.** Oferta, demanda, expectativas y externas, con conteo de titulares y de dominios por factor. El conteo se hace en el tablero. Mide cuánto se habla de cada fuerza, no cuánto pesa.
 - **Hipótesis en competencia.** Cada titular apoya o contradice cada hipótesis, sin porcentajes inventados.
 - **Explorador de evidencia.** Tipo de evidencia, quién habla, fuerza, tono y fuente de cada pieza.
 - **Fuentes y metodología.** Cada serie declara fuente, unidad, cobertura, método y límites.
@@ -82,9 +83,10 @@ El modelo etiqueta; Postgres calcula. Esa división gobierna todo el diseño.
 | Postgres | **Usada** | Tablas, columnas generadas (`url_hash`, `title_key`, `fts`) y restricciones únicas para deduplicar |
 | Row Level Security | **Usada** | El público lee y pregunta. El worker escribe con un token cuyo hash está en la base. |
 | Realtime | **Usada** | `postgres_changes` en `lenses`, `content_items`, `indicators` y `hypotheses` |
-| Funciones y vistas | **Usada** | `lens_trend`, `search_lens` (solo texto completo), `request_refresh`, `is_worker`, `lens_independence`, `similar_items`; vistas `v_mentions_daily` y `v_forces` |
+| Funciones SQL | **Usada** | La app llama `lens_trend`, `lens_independence`, `request_refresh` e `is_worker`. |
+| Funciones y vistas creadas, sin uso en la app | Creadas | `search_lens` (texto completo), `similar_items`, y las vistas `v_mentions_daily` y `v_forces`. Existen en la base; el tablero todavía no las llama. |
 | Data API | **Usada** | PostgREST para tablas y RPC para funciones |
-| pgvector | **Usada** | Columna `embedding vector(384)` llena por el worker. Se usa para medir independencia y buscar vecinos. |
+| pgvector | **Usada** | Columna `embedding vector(384)` llena por el worker. El tablero la usa para estimar cuántas historias son independientes. El umbral de similitud (0.25) no está calibrado. |
 | Búsqueda híbrida | Pendiente | Falta combinar embeddings con texto completo |
 | Edge Functions | Pendiente | El worker corre en una laptop |
 | Cron | Pendiente | |
@@ -99,11 +101,13 @@ El modelo etiqueta; Postgres calcula. Esa división gobierna todo el diseño.
 | Área | Estado |
 |---|---|
 | Pregunta a alcance, premisa, plan y tres hipótesis (LLM) | Real |
-| Fuentes: Firecrawl Search v2, GDELT, Google News RSS, Hacker News | Real |
-| Indicadores: CoinGecko (precio, volumen, capitalización), FRED, Banco Mundial, Wikimedia, volumen GDELT | Real |
+| Fuentes: Firecrawl Search v2, Google News RSS, Hacker News | Real |
+| GDELT (artículos y volumen diario) | Conector construido. **Sin datos hoy:** GDELT rechazó las consultas durante el evento. |
+| Indicadores: CoinGecko (precio, volumen, capitalización), FRED, Banco Mundial, Wikimedia | Real |
 | Almacenamiento en Supabase Postgres con RLS y token de worker | Real |
 | Etiquetas del LLM: tipo de evidencia, fuerza, factor, tono, entidades, quién habla, apoya o contradice | Real |
-| Métricas (menciones diarias, crecimiento a 7 días, fuerzas, independencia) calculadas en Postgres | Real |
+| Métricas en Postgres: conteos y crecimiento a 7 días (`lens_trend`), independencia (`lens_independence`) | Real |
+| Métricas fuera de Postgres: gráfico de menciones por día, conteo de fuerzas e índice 100 (en el tablero); cambios porcentuales para las divergencias (en el worker) | Real, pero no en SQL |
 | Embeddings en pgvector (OpenAI) | Real |
 | Tablero en vivo con Realtime | Real |
 | Worker en la nube (Edge Function, Cron, Queues) | **No construido.** Corre en una laptop. |
@@ -137,7 +141,7 @@ Necesitás Node.js 18 o superior, un proyecto de Supabase y el CLI `claude` en l
 
 Estas reglas están en los prompts, en el esquema y en la interfaz.
 
-- **El LLM no produce números.** Escribe etiquetas y texto. Postgres calcula toda métrica.
+- **El LLM no produce datos.** Escribe etiquetas y texto. Los números que cita vienen de series guardadas y de cálculos en SQL o en código. La síntesis puede repetir esas cifras; una cifra mal copiada por el modelo es posible y no hay una verificación automática.
 - **Toda serie declara su contexto.** Fuente, unidad, frecuencia, cobertura, método y límites.
 - **Correlación no es causalidad.** Los prompts prohíben afirmar causas por coincidencia.
 - **Contar titulares no es calcular probabilidades.** Las hipótesis muestran apoya y contradice, sin porcentajes.
@@ -165,6 +169,7 @@ Durante la construcción GDELT estuvo limitado. Los datos actuales vienen de Goo
 - **El worker corre en una laptop.** Todavía no es una Edge Function ni un Cron.
 - **El LLM es local.** Las etiquetas y la síntesis usan el CLI `claude -p`. Los embeddings usan OpenAI.
 - **Solo titulares.** La clasificación lee titulares, no el texto completo. Un titular solo suele quedar "undetermined".
+- **La mesa de expertos es un solo modelo.** Tres voces simuladas no equivalen a tres revisores independientes.
 - **"Hecho" no es verificado.** `fact` significa que lo reporta el medio. SignalMind no lo verificó.
 - **Dominios distintos no son evidencia independiente.** Los embeddings miden la independencia entre piezas, pero todavía no agrupan por evento.
 - **Alcance y propósito no se editan.** El selector de propósito y la edición del alcance no están construidos.
