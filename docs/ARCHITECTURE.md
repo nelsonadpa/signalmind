@@ -1,66 +1,97 @@
-# Architecture
+# Arquitectura
 
-SignalMind has three parts: a static dashboard, a Supabase project, and one worker script.
+SignalMind no está hecho para darte la razón. Está hecho para ayudarte a descubrir qué es cierto. La arquitectura sigue esa idea: el modelo etiqueta, Postgres calcula y la base de datos decide quién puede escribir.
+
+## Resumen
+
+- **Tres piezas.** Un tablero estático, un proyecto de Supabase y un script worker.
+- **Ocho roles, un pipeline.** Los ocho roles de la especificación corren en una función, `runLens`, en `worker/worker.mjs`.
+- **Seguridad en la base.** La llave anon es pública. RLS y un token con hash deciden quién escribe.
+- **Tiempo real.** Supabase Realtime lleva cada cambio al tablero sin recargar.
+- **Honestidad.** El worker corre en una laptop y el rol de Pronóstico no está construido.
 
 ```
-Browser (web/index.html)  <--Realtime + REST-->  Supabase (Postgres, RLS, Realtime)  <--REST + x-sm-worker-->  Worker (laptop)
-                                                                                                               |
-                                                                      LLM (claude -p) and public data APIs  <--+
+Navegador (web/index.html) <--Realtime + REST--> Supabase (Postgres, RLS, Realtime) <--REST + x-sm-worker--> Worker (laptop)
+                                                                                                                |
+                                      LLM local (claude -p), OpenAI (embeddings) y APIs públicas de datos <-----+
 ```
 
-## Eight agent roles, one pipeline
+## Los ocho roles en un pipeline
 
-The spec names eight roles. `worker/worker.mjs` runs them in one function, `runLens`. The lens `status` column shows the stage.
+El campo `status` del lente muestra la etapa.
 
-| # | Role | Stage in `worker.mjs` | Status value | What it does |
+| # | Rol | Etapa en `worker.mjs` | Valor de `status` | Qué hace |
 |---|---|---|---|---|
-| 1 | Discovery | Plan step (LLM) | `planning` | Turns the question into a research plan: scope (object, type, geography, period, unit, intent), premise, queries, indicators (CoinGecko, FRED, Wikimedia, World Bank), 3 competing hypotheses, missing data. |
-| 2 | Acquisition | Connectors | `acquiring` | Fetches sources and indicators. Normalizes, dedupes by URL and by title, upserts. |
-| 3 | Classification | Classify step | `classifying` | Labels each headline: relevance 0-3 (against the question's place), evidence kind (`fact`, `claim`, `promotion`, `inference`, `rumor`, `prediction`, `unclear`), speaker, entities. |
-| 4 | Evidence | Same call as 3 | `classifying` | Marks each headline as supporting or contradicting each hypothesis. Writes `hypothesis_evidence`. |
-| 5 | Market Forces | Same call as 3 | `classifying` | Labels force (supply, demand, expectations, external), factor, sentiment and aspect. |
-| 6 | Contrarian | Same call as 3 | `classifying` | The prompt asks for contradicting evidence on purpose. It is a prompt rule, not a separate agent. |
-| 7 | Forecasting | Not built | none | Only the competing hypotheses and their "would confirm" test exist. No probabilities, no simulations. |
-| 8 | Synthesis | Last step | `ready` | Checks the premise first (5 verdicts), then writes what is happening, why (as possibilities), evidence, unknowns, next step and divergences. Uses only stored labels, indicator list and Postgres metrics (`lens_trend`). |
+| 1 | Descubrimiento | Paso del plan (LLM) | `planning` | Convierte la pregunta en alcance (objeto, tipo, geografía, período, unidad, propósito), premisa, consultas, indicadores, tres hipótesis y datos faltantes. |
+| 2 | Adquisición | Conectores | `acquiring` | Trae fuentes e indicadores. Normaliza, deduplica por URL y por título y guarda. |
+| 3 | Clasificación | Paso de clasificación | `classifying` | Etiqueta cada titular: geografía, relevancia 0 a 3, tipo de evidencia, quién habla y entidades. |
+| 4 | Evidencia | Misma llamada que el 3 | `classifying` | Marca si cada titular apoya o contradice cada hipótesis y escribe `hypothesis_evidence`. |
+| 5 | Fuerzas de mercado | Misma llamada que el 3 | `classifying` | Etiqueta fuerza (oferta, demanda, expectativas, externa), factor, tono y aspecto. |
+| 6 | Contrario | Misma llamada que el 3 | `classifying` | El prompt pide buscar evidencia en contra. Es una regla del prompt, no un agente aparte. |
+| 7 | Pronóstico | No construido | ninguno | Solo existen las hipótesis en competencia y su prueba "qué lo confirmaría". No hay probabilidades ni simulaciones. |
+| 8 | Síntesis | Último paso | `ready` | Revisa la premisa y escribe qué pasa, por qué podría pasar, qué dice la evidencia, qué no sabemos, qué investigar y las divergencias. |
 
-Roles 3 to 6 share one LLM call per batch of up to 45 headlines. The worker classifies at most 5 batches (225 headlines) per run.
+Los roles 3 a 6 comparten una llamada al LLM por lote de hasta 45 titulares. El worker clasifica hasta 5 lotes por corrida.
 
-### v2 additions
+## Del plan a la respuesta
 
-- **Scope and premise.** The plan returns a `scope` object and a `premise` (the fact the question takes for granted). The premise verdict is saved in `lenses.premise`. Divergences and missing-data notes are saved in `lenses.insights`. Both are written by the worker only.
-- **Verdicts:** `confirmed` (a stored series or a measured report shows it), `partial`, `reported` (sources say it, nothing measures it), `insufficient`, `contradicted`. Annual national indicators are context and never confirm a local market premise.
-- **Expectations are not demand.** `promotion` evidence and `expectations` force capture sellers' claims. `demand` is only observed buyer behaviour.
-- **Normalization step.** After classification, a code step (not the LLM) merges factor labels that differ only by accents, case or plural endings.
-- **Re-investigate.** The `request_refresh(uuid)` function (security definer) only flips a `ready` or `error` lens back to `queued`, at most once every 2 minutes. The worker then runs in incremental mode. It keeps prior evidence, classifies only items without a relevance label and reports how many are new. The function cannot edit knowledge.
-- **Errors in the UI.** Connector failures from `ingestion_runs.errors` are shown on the dashboard.
-- **Charts.** The UI draws a normalized overlay (index 100 = first day) of stored series. Divergences are written from stored series only.
+Cada paso toma lo que dejó el anterior y entrega lo que necesita el siguiente.
 
-### Acquisition detail
+1. **Alcance y premisa.** El plan devuelve un objeto `scope` y una `premise`, el hecho que la pregunta da por cierto. Si el fenómeno es global, las consultas van en inglés y buscan en todo el mundo. Si es local, se limitan a ese mercado.
+2. **Adquisición.** Las fuentes corren en paralelo: Google News RSS (hasta 4 consultas), Firecrawl (las 2 primeras), Hacker News y GDELT. Los indicadores corren en segundo plano: CoinGecko (precio, volumen y capitalización, solo si el plan nombra una moneda), FRED (hasta 3 series), Wikimedia (hasta 3 artículos), Banco Mundial (hasta 4 indicadores) y la línea de tiempo de GDELT.
+3. **Resiliencia.** Cada conector corre dentro de `safe()`. Un fallo se registra en `ingestion_runs.errors`, la corrida sigue y termina como `partial`. El tablero muestra esos fallos.
+4. **Embeddings.** Después de guardar, el worker pide a OpenAI `text-embedding-3-small` con 384 dimensiones y llena `content_items.embedding`. Sin llave de OpenAI, este paso se omite.
+5. **Clasificación.** El clasificador recibe el lugar de la pregunta. Si un titular trata de otro lugar (`geo: false`), la relevancia queda en 0 y el titular no cuenta.
+6. **Normalización.** Un paso de código, no del LLM, une factores que difieren solo en tildes, mayúsculas o plural.
+7. **Síntesis.** El LLM revisa primero la premisa con cinco veredictos y luego escribe la respuesta. Usa solo las etiquetas guardadas, la lista de indicadores y las métricas de Postgres. Guarda `premise` e `insights` en el lente.
 
-- Sources run in parallel: Google News RSS (up to 4 queries), Firecrawl (first 2 queries), Hacker News, GDELT.
-- Indicators run in the background and are awaited after classification: CoinGecko price, volume and market cap (only if the plan names a coin), FRED (up to 3 series), Wikimedia (up to 3 articles), World Bank (up to 4 indicators), GDELT volume timeline.
-- Each connector runs inside `safe()`. A failure is logged in `ingestion_runs.errors`. The run continues and ends as `partial`.
-- Every indicator is saved with its source, unit, frequency, coverage, methodology and limitations.
+### Veredictos de la premisa
 
-## Security model
+- **`confirmed`.** Una serie guardada o un titular que reporta una medición lo muestra de forma directa.
+- **`partial`.** Hay evidencia medida, con vacíos.
+- **`reported`.** Las fuentes lo dicen, pero nada lo mide. Las noticias de proyectos o de promoción no confirman un cambio de precio.
+- **`insufficient`.** Las fuentes recolectadas no permiten saberlo.
+- **`contradicted`.** La evidencia medida muestra lo contrario.
+- **`none`.** La pregunta no asume nada.
 
-- **The anon key is public** and ships in `web/config.js`. Security comes from Row Level Security, not from hiding the key.
-- **Public can read** every table (`read_all` policy).
-- **Public can insert only a question.** The `ask` policy requires `status = 'queued'` and all other fields empty (including `premise` and `insights`). The only other public write path is `request_refresh`, which changes status only. Column grants allow `insert (question)` only. `lenses` has no update or delete for the public. The question length is limited to 8-300 characters.
-- **The worker writes with a random token.** It sends the token in the `x-sm-worker` HTTP header. The function `is_worker()` reads the header and compares its SHA-256 with a stored hash. The database never stores the token. The `worker_all` policy gives full access to rows only when `is_worker()` is true.
-- **No `service_role` key** exists outside Supabase. The worker uses the anon key plus the token.
-- **Views and functions use `security_invoker`,** so RLS applies to the caller.
-- **Secrets** live in the macOS Keychain (`signalmind-supabase-url`, `signalmind-worker-token`, `firecrawl`).
-- **Prompt injection:** questions and headlines are passed inside tags and marked as untrusted data. The LLM only writes labels and text. No tool use, no database access.
+Los indicadores nacionales anuales son contexto. Nunca confirman la premisa de un mercado local.
 
-Known gaps: the database does not rate-limit question inserts (the worker caps itself at 2 lenses at a time and 12 per hour), and the worker token is one shared secret. Auth and per-user lenses are on the [roadmap](ROADMAP.md).
+### Expectativas no son demanda
 
-## Realtime
+El tipo de evidencia `promotion` y la fuerza `expectations` recogen la promesa de un vendedor. La fuerza `demand` queda solo para conducta observada de compradores: compras, ventas, visitas, reservas o entradas medidas.
 
-The worker writes rows as it goes. Supabase Realtime publishes changes on `lenses`, `content_items`, `indicators` and `hypotheses`. The dashboard subscribes to one channel (`sm`) with `postgres_changes`. On a change for the open lens, it reloads that lens's data with a short debounce. New items are highlighted. The status chip follows `lenses.status`.
+### Independencia
 
-The dashboard also calls the `lens_trend` function and reads `indicator_observations` and `hypothesis_evidence` directly.
+Un titular es independiente cuando ningún titular anterior del mismo lente está más cerca que una distancia coseno de 0,25. La función `lens_independence` cuenta cuántas piezas con embedding son independientes. La función `similar_items` devuelve los vecinos de una pieza, es decir, la misma noticia contada por otros medios. Este conteo mejora la lectura de las fuerzas. No agrupa todavía por evento.
 
-## Worker loop
+## Volver a investigar
 
-The worker polls `lenses` for `status = 'queued'` every 3 seconds, runs up to 3 lenses at once, and sets `status = 'error'` with a note if a run throws. `--refresh` re-queues every `ready` lens.
+La función `request_refresh(uuid)` (security definer) solo cambia un lente `ready` o `error` a `queued`, como máximo una vez cada 2 minutos. No puede editar conocimiento. El worker entonces corre en modo incremental: conserva la evidencia previa, clasifica solo las piezas sin relevancia etiquetada e informa cuántas son nuevas.
+
+## Modelo de seguridad
+
+- **La llave anon es pública** y viaja en `web/config.js`. La seguridad viene de Row Level Security, no de ocultar la llave.
+- **El público lee** todas las tablas (política `read_all`).
+- **El público solo inserta una pregunta.** La política `ask` exige `status = 'queued'` y todos los demás campos vacíos, incluidos `premise` e `insights`. El permiso de columna es `insert (question)`. La pregunta tiene entre 8 y 300 caracteres. El público no puede actualizar ni borrar `lenses`. La otra vía de escritura pública es `request_refresh`, que solo cambia el estado.
+- **El worker escribe con un token aleatorio.** Lo envía en el encabezado HTTP `x-sm-worker`. La función `is_worker()` compara su SHA-256 con un hash guardado. La base nunca guarda el token. La política `worker_all` da acceso total a las filas solo si `is_worker()` es verdadera.
+- **No hay llave `service_role`** fuera de Supabase. El worker usa la llave anon más el token.
+- **Las vistas y funciones de lectura usan `security_invoker`,** así RLS se aplica al que consulta.
+- **Los secretos viven en el Keychain de macOS:** `signalmind-supabase-url`, `signalmind-worker-token`, `firecrawl` y `openai`.
+- **Inyección de prompts.** Preguntas y titulares entran a los prompts dentro de etiquetas y se marcan como datos no confiables. El LLM solo escribe etiquetas y texto. No usa herramientas ni accede a la base.
+
+Brechas conocidas: no hay límite de frecuencia para insertar preguntas, y el token del worker es un solo secreto compartido. Las cuentas y los lentes privados están en la [hoja de ruta](ROADMAP.md).
+
+## Tiempo real
+
+El worker escribe filas mientras avanza. Supabase Realtime publica los cambios de `lenses`, `content_items`, `indicators` y `hypotheses`. El tablero se suscribe a un canal (`sm`) con `postgres_changes`. Ante un cambio del lente abierto, recarga sus datos con una pausa corta. Las piezas nuevas se resaltan y el estado sigue a `lenses.status`.
+
+## Bucle del worker
+
+El worker consulta cada 3 segundos los lentes con `status = 'queued'` y corre hasta 3 a la vez. Si una corrida falla, deja `status = 'error'` con una nota. `--refresh` vuelve a poner en cola todos los lentes `ready`. `--embed` llena los embeddings de los lentes existentes.
+
+## Qué no existe todavía
+
+- **Worker en la nube.** Corre en una laptop.
+- **Pronóstico.** No hay motor bayesiano ni simulaciones.
+- **Texto completo.** La clasificación lee titulares.
+- **Agrupación por evento.** La independencia mide cercanía entre titulares, no eventos.
