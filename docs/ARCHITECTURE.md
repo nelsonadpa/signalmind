@@ -43,7 +43,7 @@ Roles 3 to 6 share one LLM call per batch of up to 45 headlines. The worker clas
 - **Secrets** live in the macOS Keychain (`signalmind-supabase-url`, `signalmind-worker-token`, `firecrawl`).
 - **Prompt injection:** questions and headlines are passed inside tags and marked as untrusted data. The LLM only writes labels and text. No tool use, no database access.
 
-Known gaps: no rate limit on question inserts, and the worker token is one shared secret. Auth and per-user lenses are on the [roadmap](ROADMAP.md).
+Known gaps: the database does not rate-limit question inserts (the worker caps itself at 2 lenses at a time and 12 per hour), and the worker token is one shared secret. Auth and per-user lenses are on the [roadmap](ROADMAP.md).
 
 ## Realtime
 
