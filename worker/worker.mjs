@@ -233,11 +233,14 @@ ${(top || []).map((t) => `[${t.evidence_kind}|${t.force}|${t.factor}|${t.sentime
 }
 
 // ---------- Loop ----------
-const busy = new Set();
+const busy = new Set(); const started = [];
 async function tick() {
   const { data } = await db.from('lenses').select('*').eq('status', 'queued').order('created_at').limit(3);
   for (const lens of data || []) {
-    if (busy.has(lens.id)) continue; busy.add(lens.id);
+    if (busy.has(lens.id)) continue;
+    if (busy.size >= 2) break;                       // at most 2 lenses at a time
+    if (started.filter((t) => t > Date.now() - 3600e3).length >= 12) { await setStatus(lens.id, 'queued', 'Cola llena: límite de 12 investigaciones por hora'); break; }
+    started.push(Date.now()); busy.add(lens.id);
     runLens(lens).catch(async (e) => { console.error(e); await setStatus(lens.id, 'error', String(e.message).slice(0, 200)); }).finally(() => busy.delete(lens.id));
   }
 }
