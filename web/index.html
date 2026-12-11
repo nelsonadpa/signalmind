@@ -27,7 +27,7 @@ aside{border-right:1px solid var(--line);padding:18px 16px;display:flex;flex-dir
 form textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:10px;font:inherit;resize:vertical;min-height:74px}
 form textarea:focus{outline:none;border-color:var(--acc)}
 .btn{background:var(--acc);color:#111;border:0;border-radius:8px;padding:9px 12px;font-weight:650;width:100%;margin-top:8px}.btn:disabled{opacity:.5}
-.ex{display:flex;flex-direction:column;gap:4px}.ex button{background:none;border:0;color:var(--mut);text-align:left;padding:3px 0;font-size:12.5px}.ex button:hover{color:var(--ink)}
+.ex{display:flex;flex-direction:column;gap:4px}.ex button{background:none;border:0;color:var(--mut);text-align:left;padding:3px 0;font-size:12.5px}.ex button:hover{color:var(--ink)}.ex i{font:10px var(--mono);font-style:normal;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);display:block;margin-top:5px}
 .lens{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--ink);margin-bottom:6px}
 .lens:hover{border-color:#39435a}.lens.sel{border-color:var(--acc);background:var(--panel2)}
 .lens small{display:flex;gap:8px;color:var(--mut);font:11px var(--mono);margin-top:5px;text-transform:uppercase}
@@ -48,9 +48,13 @@ h1{font-size:25px;line-height:1.2;margin:4px 0 6px;font-weight:650;letter-spacin
 .sum{font-size:15px;line-height:1.55;white-space:pre-line}.sum p{margin:0 0 10px}.note{color:var(--mut);font-size:12px;margin-top:8px}
 .chart{height:250px}.tall{height:380px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.tabs button{background:var(--panel2);border:1px solid var(--line);color:var(--mut);border-radius:20px;padding:3px 10px;font-size:12px}.tabs button.on{color:#111;background:var(--acc);border-color:var(--acc)}
-.forces{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.forces{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .fcol h3{margin:0 0 8px;font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase}
-.fcol.supply h3{color:var(--sup)}.fcol.demand h3{color:var(--dem)}.fcol.external h3{color:var(--ext)}
+.fcol.supply h3{color:var(--sup)}.fcol.demand h3{color:var(--dem)}.fcol.external h3{color:var(--ext)}.fcol.expectations h3{color:var(--acc)}.pill.expectations,.pill.promotion{color:var(--acc);border-color:#6b4d16}
+.prem{border-radius:10px;padding:13px 16px;margin:14px 0 0;border:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}.prem .b{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:6px;color:#0a0c10;grid-row:span 2;white-space:nowrap}.prem .c{font-size:13px;color:var(--mut)}.prem .r{font-size:15px}
+.qa{display:grid;grid-template-columns:150px 1fr;gap:9px 14px}.qa dt{font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--acc);padding-top:3px}.qa dd{margin:0;font-size:14.5px;line-height:1.5}
+.miss{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.miss div{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13.5px}.miss b{display:block;font:600 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ext);margin-bottom:4px}
+.rerun{background:none;border:1px solid var(--acc);color:var(--acc);border-radius:6px;padding:3px 10px;font:11.5px var(--mono)}.rerun:hover{background:var(--acc);color:#111}.warn{color:var(--acc)}.sbx{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;font-size:12.5px}.sbx div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.sbx b{color:var(--sup)}.sbx .no b{color:var(--dim)}
 .f{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);cursor:pointer}
 .f:hover b{color:var(--acc)}.f b{font-weight:550}.f i{font:11px var(--mono);font-style:normal;color:var(--mut)}
 .bar{grid-column:span 2;height:4px;border-radius:2px;background:var(--line);overflow:hidden;display:flex}.bar u{display:block;height:100%}
@@ -80,8 +84,8 @@ ul.gap{margin:0;padding-left:18px}ul.gap li{margin:5px 0}
 <div class="live"><span class="dot" id="dot"></span><span id="livet">connecting</span></div></div>
 <div class="wrap">
 <aside>
-  <div><div class="k">New intelligence lens</div>
-  <form id="ask"><textarea id="q" placeholder="¿Qué querés entender? Ej.: ¿Por qué suben los precios de los terrenos de playa en El Salvador?" maxlength="300" required></textarea>
+  <div><div class="k">Empezá con una pregunta</div>
+  <form id="ask"><textarea id="q" placeholder="¿Qué querés entender? Escribí tu pregunta y para qué la necesitás: comprender, decidir, buscar una oportunidad o comprobar una idea." maxlength="300" required></textarea>
   <button class="btn" id="go">Investigar →</button></form>
   <div class="ex" id="ex"></div></div>
   <div><div class="k" style="margin-bottom:8px">Lenses</div><div id="lenses"><div class="empty">Sin lenses todavía</div></div></div>
@@ -92,10 +96,10 @@ ul.gap{margin:0;padding-left:18px}ul.gap li{margin:5px 0}
 <script>
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sb=supabase.createClient(window.SM.url,window.SM.key);
-const EX=['¿Por qué están aumentando los precios de los terrenos de playa en El Salvador?','¿Qué factores están influyendo en el precio de Bitcoin?','¿Qué oportunidades de negocio están emergiendo en El Salvador?'];
-$('#ex').innerHTML=EX.map(e=>`<button type="button">↳ ${esc(e)}</button>`).join('');
-$('#ex').onclick=e=>{if(e.target.tagName==='BUTTON')$('#q').value=e.target.textContent.slice(2)};
-let lenses=[],cur=null,D={items:[],inds:[],obs:{},hyps:[],ev:[],trend:[]},flt={force:'',kind:'',sent:'',q:'',hyp:null,factor:''},selInd=null,charts={},fresh=new Set(),timer=null;
+const EX=[['Bienes raíces','¿Por qué están aumentando los precios de los terrenos de playa en El Salvador?'],['Bienes raíces','¿Por qué está aumentando el precio de la vivienda en El Salvador?'],['Mercados','¿Qué está impulsando el precio de Bitcoin?'],['Economía','¿Por qué están aumentando los precios de los alimentos en Centroamérica?'],['Negocios','¿Qué negocio hace falta en San Salvador?'],['Negocios','¿Qué productos tienen demanda creciente y poca oferta en El Salvador?'],['Tecnología','¿Qué tecnologías están creando nuevas oportunidades de negocio?'],['Sociedad','¿Qué profesiones están ganando demanda en Latinoamérica?']];
+$('#ex').innerHTML=EX.map(([c,e])=>`<button type="button" data-q="${esc(e)}"><i>${c}</i>${esc(e)}</button>`).join('');
+$('#ex').onclick=e=>{const b=e.target.closest('button');if(b){$('#q').value=b.dataset.q;$('#q').focus()}};
+let lenses=[],cur=null,D={items:[],inds:[],obs:{},hyps:[],ev:[],trend:[],runs:[]},flt={force:'',kind:'',sent:'',q:'',hyp:null,factor:''},selInd=null,charts={},fresh=new Set(),timer=null;
 const STL={queued:'en cola',planning:'estrategia',acquiring:'recopilando',classifying:'clasificando',ready:'listo',error:'error'};
 const fmt=n=>n==null?'—':Math.abs(n)>=1e9?(n/1e9).toFixed(2)+' B':Math.abs(n)>=1e6?(n/1e6).toFixed(2)+' M':Math.abs(n)>=1e4?Math.round(n).toLocaleString('en-US'):(+n).toLocaleString('en-US',{maximumFractionDigits:2});
 const dt=s=>s?new Date(s).toLocaleDateString('es-SV',{day:'2-digit',month:'short',year:'2-digit'}):'s/f';
@@ -110,9 +114,9 @@ function alertMsg(m){$('#livet').textContent=m.slice(0,60)}
 
 async function pick(id){cur=id;location.hash=id;flt={force:'',kind:'',sent:'',q:'',hyp:null,factor:''};selInd=null;drawLenses();await loadData();render()}
 async function loadData(){const id=cur;
-  const[a,b,c,t]=await Promise.all([sb.from('content_items').select('id,connector,measure,url,title,domain,language,country,published_at,acquired_at,relevance,evidence_kind,force,factor,sentiment,aspect,entities').eq('lens_id',id).order('published_at',{ascending:false,nullsFirst:false}).limit(1000),
-    sb.from('indicators').select('*').eq('lens_id',id),sb.from('hypotheses').select('*').eq('lens_id',id).order('position'),sb.rpc('lens_trend',{p_lens:id})]);
-  if(id!==cur)return;D.items=a.data||[];D.inds=b.data||[];D.hyps=c.data||[];D.trend=t.data||[];D.obs={};D.ev=[];
+  const[a,b,c,t,r]=await Promise.all([sb.from('content_items').select('id,connector,measure,url,title,domain,language,country,published_at,acquired_at,relevance,evidence_kind,force,factor,sentiment,aspect,entities,speaker').eq('lens_id',id).order('published_at',{ascending:false,nullsFirst:false}).limit(1000),
+    sb.from('indicators').select('*').eq('lens_id',id),sb.from('hypotheses').select('*').eq('lens_id',id).order('position'),sb.rpc('lens_trend',{p_lens:id}),sb.from('ingestion_runs').select('*').eq('lens_id',id).order('started_at',{ascending:false}).limit(5)]);
+  if(id!==cur)return;D.items=a.data||[];D.inds=b.data||[];D.hyps=c.data||[];D.trend=t.data||[];D.runs=r.data||[];D.obs={};D.ev=[];
   const jobs=[];if(D.inds.length)jobs.push(sb.from('indicator_observations').select('*').in('indicator_id',D.inds.map(i=>i.id)).order('observed_at').limit(5000).then(r=>(r.data||[]).forEach(o=>(D.obs[o.indicator_id]??=[]).push([o.observed_at,+o.value]))));
   if(D.hyps.length)jobs.push(sb.from('hypothesis_evidence').select('*').in('hypothesis_id',D.hyps.map(h=>h.id)).limit(5000).then(r=>D.ev=r.data||[]));
   await Promise.all(jobs)}
@@ -121,37 +125,47 @@ const rel=()=>D.items.filter(i=>i.relevance==null||i.relevance>=1);
 function render(){const L=lenses.find(l=>l.id===cur);if(!L)return;const R=rel(),busy=!['ready','error'].includes(L.status);
   const tot=D.trend.reduce((s,t)=>s+ +t.total,0),l7=D.trend.reduce((s,t)=>s+ +t.last_7d,0),p7=D.trend.reduce((s,t)=>s+ +t.prev_7d,0);
   const g=p7?Math.round(100*(l7-p7)/p7):null,doms=new Set(R.map(i=>i.domain)).size,facts=R.filter(i=>i.evidence_kind==='fact').length,lab=R.filter(i=>i.evidence_kind).length;
-  $('#main').innerHTML=`<div class="hero"><b>Una pregunta entra. Una investigación viva sale.</b> SignalMind busca fuentes reales, separa hechos de opiniones, ordena las fuerzas de oferta y demanda, y enfrenta hipótesis con evidencia a favor y en contra. Todo queda guardado en Supabase y se actualiza en vivo. <span>Sin cifras inventadas: los números vienen de las fuentes y de Postgres.</span></div><div class="k">Intelligence lens</div><h1>${esc(L.question)}</h1>
-  <div class="meta"><span>Creado ${dt(L.created_at)}</span><span>Última corrida ${L.last_run_at?new Date(L.last_run_at).toLocaleString('es-SV'):'—'}</span><span>${D.items.length} piezas guardadas</span>${L.status_note&&!busy?`<span style="color:var(--acc)">${esc(L.status_note)}</span>`:''}</div>
+  $('#main').innerHTML=`<div class="hero"><b>Entendé qué está cambiando, descubrí las fuerzas detrás y decidí mejor.</b> SignalMind reúne información dispersa y contradictoria, comprueba primero si lo que preguntás es cierto, enfrenta explicaciones con evidencia a favor y en contra, y guarda lo aprendido para la próxima vez. <span>No está hecho para darte la razón. Está hecho para ayudarte a descubrir qué es cierto.</span></div><div class="k">Intelligence lens</div><h1>${esc(L.question)}</h1>
+  <div class="meta"><span>Creado ${dt(L.created_at)}</span><span>Última corrida ${L.last_run_at?new Date(L.last_run_at).toLocaleString('es-SV'):'—'}</span><span>${D.items.length} piezas guardadas</span>${changed()}${!busy?'<button class="rerun" id="rerun">↻ Volver a investigar</button>':''}</div>${premHtml(L)}
   <div class="prog" style="display:${busy?'block':'none'}">◐ ${esc(STL[L.status]||L.status).toUpperCase()} · ${esc(L.status_note||'Esperando al motor')}</div>
   <div class="kpis">
     <div class="kpi"><div class="k">Señales relevantes</div><div class="v">${R.length}</div><div class="s">títulos únicos, sin duplicados</div></div>
-    <div class="kpi"><div class="k">Últimos 7 días</div><div class="v">${l7}</div><div class="s">${g==null?'sin base previa':`${g>0?'+':''}${g}% vs. 7 días antes`}</div></div>
-    <div class="kpi"><div class="k">Fuentes distintas</div><div class="v">${doms}</div><div class="s">dominios independientes</div></div>
-    <div class="kpi"><div class="k">Hechos observados</div><div class="v">${lab?Math.round(100*facts/lab):0}%</div><div class="s">${facts} de ${lab}; el resto es opinión o predicción</div></div>
+    <div class="kpi"><div class="k">Últimos 7 días</div><div class="v">${l7}</div><div class="s">${p7} en los 7 días previos${l7+p7<20?' · <span class="warn">muestra pequeña, no es tendencia</span>':(g==null?'':` · ${g>0?'+':''}${g}%`)}</div></div>
+    <div class="kpi"><div class="k">Fuentes distintas</div><div class="v">${doms}</div><div class="s">dominios; varios pueden repetir un mismo hecho</div></div>
+    <div class="kpi"><div class="k">Hechos reportados</div><div class="v">${lab?Math.round(100*facts/lab):0}%</div><div class="s">${facts} de ${lab}; reportados por el medio, no verificados</div></div>
     <div class="kpi"><div class="k">Indicadores</div><div class="v">${D.inds.length}</div><div class="s">series con fuente y límites</div></div>
   </div>
   <div class="grid">
-    <div class="card c7"><h2>Hallazgos <span>síntesis de la evidencia guardada</span></h2><div class="sum">${L.summary?esc(L.summary.replace(/\n\s*\n/g,'\n')):'<span class="empty">El resumen aparece cuando termina la clasificación.</span>'}</div></div>
+    <div class="card c7"><h2>Síntesis ejecutiva <span>solo con la evidencia guardada</span></h2>${sumHtml(L)}</div>
     <div class="card c5"><h2>Lo que todavía no sabemos <span>datos faltantes</span></h2>${(L.open_questions||[]).length?`<ul class="gap">${L.open_questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:'<div class="empty">—</div>'}</div>
-    <div class="card c7"><h2>Atención en el tiempo <span>menciones por día · calculado en Postgres</span></h2><div class="chart" id="c_m"></div><div class="note">Cobertura de medios y conversación digital son medidas distintas. Ninguna es demanda.</div></div>
+    ${(L.insights||[]).length?`<div class="card c12"><h2>Lo que podrías estar pasando por alto <span>hipótesis de investigación, no conclusiones ni negocios validados</span></h2><div class="miss">${L.insights.map(m=>`<div><b>${esc(MT[m.type]||m.type)}</b>${esc(m.text)}</div>`).join('')}</div></div>`:''}
+    <div class="card c7"><h2>Atención en el tiempo <span>menciones por día · calculado en Postgres</span></h2><div class="chart" id="c_m"></div><div class="note">Solo piezas con fecha de publicación. Cobertura de medios y conversación digital son medidas distintas. Ninguna es demanda.</div></div>
     <div class="card c5"><h2>Indicadores <span id="indsrc"></span></h2><div class="tabs" id="indtabs"></div><div class="chart" id="c_i" style="height:200px"></div><div class="note" id="indnote"></div></div>
-    <div class="card c12"><h2>Fuerzas del mercado <span>piezas independientes por factor · proxies, no curvas de oferta y demanda</span></h2><div class="forces" id="forces"></div></div>
+    <div class="card c12"><h2>Fuerzas del fenómeno <span>titulares por factor · son proxies, no mediciones de oferta ni de demanda · la promesa de un vendedor no es demanda</span></h2><div class="forces" id="forces"></div></div>
     <div class="card c6"><h2>Hipótesis en competencia <span>matriz cualitativa, sin probabilidades inventadas</span></h2><div id="hyps"></div></div>
     <div class="card c6"><h2>Sentimiento por aspecto <span>tono de los titulares, no encuesta</span></h2><div class="chart" id="c_s" style="height:300px"></div></div>
     <div class="card c12"><h2>Grafo de conocimiento <span>co-ocurrencia de entidades y factores · clic en un nodo filtra la evidencia</span></h2><div class="chart tall" id="c_g"></div></div>
     <div class="card c12" id="evcard"><h2>Explorador de evidencia <span id="evcount"></span></h2>
-      <div class="filters"><input id="f_q" placeholder="Buscar en títulos, fuentes, entidades…"><select id="f_force"><option value="">Fuerza: todas</option><option value="supply">Oferta</option><option value="demand">Demanda</option><option value="external">Externo</option></select>
-      <select id="f_kind"><option value="">Tipo: todos</option><option value="fact">Hecho</option><option value="claim">Declaración</option><option value="inference">Inferencia</option><option value="prediction">Predicción</option><option value="rumor">Rumor</option></select>
+      <div class="filters"><input id="f_q" placeholder="Buscar en títulos, fuentes, entidades…"><select id="f_force"><option value="">Fuerza: todas</option><option value="supply">Oferta</option><option value="demand">Demanda</option><option value="expectations">Expectativas</option><option value="external">Externo</option></select>
+      <select id="f_kind"><option value="">Tipo: todos</option><option value="fact">Hecho reportado</option><option value="claim">Declaración</option><option value="promotion">Promoción</option><option value="inference">Inferencia</option><option value="prediction">Predicción</option><option value="rumor">Rumor</option></select>
       <select id="f_sent"><option value="">Tono: todos</option><option value="positive">Positivo</option><option value="negative">Negativo</option><option value="mixed">Mixto</option><option value="neutral">Neutral</option></select><button class="pill" id="f_clear" style="background:none">limpiar filtros</button></div>
       <div class="scroll"><table><thead><tr><th>Publicado</th><th>Título y fuente</th><th>Tipo</th><th>Fuerza · factor</th><th>Tono · aspecto</th></tr></thead><tbody id="evb"></tbody></table></div></div>
-    <div class="card c12"><h2>Fuentes y metodología <span>cada serie declara su unidad, cobertura y límites</span></h2><div id="srcs"></div></div>
+    <div class="card c12"><h2>Fuentes y metodología <span>cada serie declara su unidad, cobertura y límites · fecha de publicación ≠ fecha de recolección</span></h2><div id="srcs"></div></div>
+    <div class="card c12"><h2>Memoria en Supabase <span>qué usamos de verdad hoy</span></h2><div class="sbx"><div><b>● Postgres</b><br>Lenses, evidencia, indicadores, hipótesis y corridas. Sin duplicados por URL ni por título.</div><div><b>● Row Level Security</b><br>El público lee y pregunta. Solo el motor escribe conocimiento.</div><div><b>● Realtime</b><br>El tablero se llena mientras el motor trabaja.</div><div><b>● Database Functions</b><br>Tendencias, búsqueda de texto y nueva corrida se calculan en SQL.</div><div class="no"><b>○ Siguiente</b><br>pgvector (columna lista, sin embeddings), Edge Functions, Cron, Queues, Auth, Storage, PostGIS.</div></div></div>
   </div>`;
   ['q','force','kind','sent'].forEach(k=>{const el=$('#f_'+k);el.value=flt[k]||'';el.oninput=()=>{flt[k]=el.value;drawEv()}});
   $('#f_clear').onclick=()=>{flt={force:'',kind:'',sent:'',q:'',hyp:null,factor:''};['q','force','kind','sent'].forEach(k=>$('#f_'+k).value='');drawEv()};
   Object.values(charts).forEach(c=>c.dispose());charts={};
+  $('#rerun')&&($('#rerun').onclick=async()=>{$('#rerun').disabled=true;$('#rerun').textContent='pedido…';await sb.rpc('request_refresh',{p_lens:cur})});
   drawMentions();drawInd();drawForces();drawHyps();drawSent();drawGraph();drawEv();drawSrc()}
 
+const MT={factor:'Factor no considerado',contradiction:'Contradicción',opportunity:'Oportunidad por investigar',source:'Fuente que falta',question:'Pregunta siguiente'};
+const PV={confirmed:['Premisa comprobada','#4cc38a'],partial:['Premisa parcialmente respaldada','#9bd45a'],reported:['Reportada, no comprobada','#f5a524'],insufficient:['Evidencia insuficiente','#f5a524'],contradicted:['Premisa contradicha','#ff6b6b']};
+function premHtml(L){const p=L.premise;if(!p||!p.claim||!PV[p.verdict])return'';const[v,c]=PV[p.verdict];return `<div class="prem" style="border-color:${c}66;background:${c}12"><span class="b" style="background:${c}">${v}</span><span class="c">Antes de explicar el porqué, comprobamos la premisa: «${esc(p.claim)}»</span><span class="r">${esc(p.reason||'')}</span></div>`}
+function sumHtml(L){if(!L.summary)return'<div class="empty">La síntesis aparece cuando termina la clasificación.</div>';let j;try{j=JSON.parse(L.summary)}catch{return `<div class="sum">${esc(L.summary.replace(/\n\s*\n/g,'\n'))}</div>`}
+  return `<dl class="qa">${[['happening','Qué está pasando'],['why','Por qué podría pasar'],['evidence','Qué dice la evidencia'],['unknown','Qué no sabemos'],['next','Qué investigar ahora']].filter(([k])=>j[k]).map(([k,t])=>`<dt>${t}</dt><dd>${esc(j[k])}</dd>`).join('')}</dl>`}
+function changed(){const r=D.runs.find(x=>x.finished_at);if(!r)return'';const n=r.stats?.new_items,e=(r.errors||[]).filter(x=>!/^(classify|synthesis|normalize)/.test(x.step)).length;
+  return `${D.runs.length>1&&n!=null?`<span style="color:var(--sup)">Corrida ${D.runs.length}: ${n>0?'+'+n+' piezas nuevas':'sin piezas nuevas'}; se conservó todo lo anterior</span>`:''}${e?`<span class="warn">${e} fuente(s) no respondieron; ver abajo</span>`:''}`}
 const ax={axisLine:{lineStyle:{color:'#232936'}},axisLabel:{color:'#8b93a5',fontSize:10.5},splitLine:{lineStyle:{color:'#1a1f2a'}}};
 const base={backgroundColor:'transparent',textStyle:{fontFamily:'Inter,system-ui'},grid:{left:44,right:14,top:26,bottom:26},tooltip:{trigger:'axis',backgroundColor:'#161a22',borderColor:'#232936',textStyle:{color:'#e8ebf1',fontSize:12}}};
 function mk(id){const el=$('#'+id);if(!el)return null;return charts[id]=echarts.init(el,null,{renderer:'canvas'})}
@@ -169,14 +183,14 @@ function drawInd(){const inds=D.inds.filter(i=>D.obs[i.id]?.length);if(!inds.len
   $('#indtabs').innerHTML=inds.map(i=>`<button class="${i.id===selInd?'on':''}" data-i="${i.id}">${esc(i.name.length>38?i.name.slice(0,36)+'…':i.name)}</button>`).join('');
   $('#indtabs').onclick=e=>{if(e.target.dataset.i){selInd=e.target.dataset.i;charts.c_i?.dispose();drawInd()}};
   $('#indsrc').textContent=I.source+' · '+I.frequency;const last=o[o.length-1],first=o[0],ch=first[1]?((last[1]-first[1])/Math.abs(first[1])*100):null;
-  $('#indnote').innerHTML=`<b style="color:var(--ink);font-family:var(--mono)">${fmt(last[1])}</b> ${esc(I.unit==='see indicator name'?'':I.unit)} · ${dt(last[0])}${ch!=null?` · ${ch>0?'+':''}${ch.toFixed(1)}% desde ${dt(first[0])}`:''}<br>Límite: ${esc(I.limitations||'—')}`;
+  $('#indnote').innerHTML=`<b style="color:var(--ink);font-family:var(--mono)">${fmt(last[1])}</b> ${esc(I.unit==='see indicator name'?'':I.unit)} · ${dt(last[0])}${ch!=null?` · ${ch>0?'+':''}${ch.toFixed(1)}% desde ${dt(first[0])}`:''}<br>${/World Bank/.test(I.source)?'<span class="warn">Indicador macro nacional: da contexto, no mide este mercado.</span> ':''}Límite: ${esc(I.limitations||'—')}`;
   const col=I.measure==='price'?'#f5a524':I.measure==='search_interest_proxy'?'#5aa9ff':I.measure==='media_coverage'?'#b98cff':'#4cc38a';
   mk('c_i').setOption({...base,grid:{left:54,right:10,top:10,bottom:24},xAxis:{type:'time',...ax,splitLine:{show:false}},yAxis:{type:'value',scale:true,...ax,axisLabel:{...ax.axisLabel,formatter:v=>fmt(v)}},
     series:[{type:'line',showSymbol:o.length<40,symbolSize:5,smooth:.2,lineStyle:{color:col,width:2},itemStyle:{color:col},areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:col+'55'},{offset:1,color:col+'00'}])},data:o}]})}
 
-function forceAgg(){const m={};rel().filter(i=>['supply','demand','external'].includes(i.force)&&i.factor).forEach(i=>{const k=i.force+'|'+i.factor,x=m[k]??={force:i.force,factor:i.factor,n:0,pos:0,neg:0,dom:new Set()};x.n++;x.dom.add(i.domain);if(i.sentiment==='positive')x.pos++;if(i.sentiment==='negative')x.neg++});return Object.values(m).sort((a,b)=>b.n-a.n)}
-function drawForces(){const A=forceAgg(),T={supply:'Oferta',demand:'Demanda',external:'Factores externos'},mx=Math.max(1,...A.map(a=>a.n));
-  $('#forces').innerHTML=['supply','demand','external'].map(f=>{const r=A.filter(a=>a.force===f).slice(0,7);return `<div class="fcol ${f}"><h3>${T[f]} · ${r.reduce((s,a)=>s+a.n,0)}</h3>${r.length?r.map(a=>`<div class="f" data-f="${esc(a.factor)}" data-force="${f}"><b>${esc(a.factor)}</b><i>${a.n} piezas · ${a.dom.size} fuentes</i><div class="bar" style="width:${Math.max(8,100*a.n/mx)}%"><u style="width:${100*a.pos/a.n}%;background:var(--pos)"></u><u style="width:${100*(a.n-a.pos-a.neg)/a.n}%;background:#3a4357"></u><u style="width:${100*a.neg/a.n}%;background:var(--neg)"></u></div></div>`).join(''):'<div class="empty">Sin señales</div>'}</div>`}).join('');
+function forceAgg(){const m={};rel().filter(i=>['supply','demand','expectations','external'].includes(i.force)&&i.factor).forEach(i=>{const k=i.force+'|'+i.factor,x=m[k]??={force:i.force,factor:i.factor,n:0,pos:0,neg:0,dom:new Set()};x.n++;x.dom.add(i.domain);if(i.sentiment==='positive')x.pos++;if(i.sentiment==='negative')x.neg++});return Object.values(m).sort((a,b)=>b.n-a.n)}
+function drawForces(){const A=forceAgg(),T={supply:'Oferta',demand:'Demanda observada',expectations:'Expectativas y promoción',external:'Factores externos'},mx=Math.max(1,...A.map(a=>a.n));
+  $('#forces').innerHTML=['supply','demand','expectations','external'].map(f=>{const r=A.filter(a=>a.force===f).slice(0,7);return `<div class="fcol ${f}"><h3>${T[f]} · ${r.reduce((s,a)=>s+a.n,0)}</h3>${r.length?r.slice(0,6).map(a=>`<div class="f" data-f="${esc(a.factor)}" data-force="${f}"><b>${esc(a.factor)}</b><i>${a.n} piezas · ${a.dom.size} fuentes</i><div class="bar" style="width:${Math.max(8,100*a.n/mx)}%"><u style="width:${100*a.pos/a.n}%;background:var(--pos)"></u><u style="width:${100*(a.n-a.pos-a.neg)/a.n}%;background:#3a4357"></u><u style="width:${100*a.neg/a.n}%;background:var(--neg)"></u></div></div>`).join(''):'<div class="empty">Sin señales</div>'}</div>`}).join('');
   $('#forces').onclick=e=>{const f=e.target.closest('.f');if(!f)return;flt.factor=f.dataset.f;flt.force=f.dataset.force;$('#f_force').value=flt.force;drawEv();$('#evcard').scrollIntoView({behavior:'smooth'})}}
 
 function drawHyps(){if(!D.hyps.length)return $('#hyps').innerHTML='<div class="empty">Las hipótesis aparecen al definir la estrategia</div>';
@@ -197,7 +211,7 @@ function drawGraph(){const R=rel().filter(i=>i.relevance>=2||i.relevance==null),
   R.forEach(i=>{const ns=[...(i.entities||[]).slice(0,4).map(e=>add(e,'ent'))];if(i.factor&&i.force&&i.force!=='none')ns.push(add(i.factor,i.force));
     for(let a=0;a<ns.length;a++)for(let b=a+1;b<ns.length;b++){if(ns[a]===ns[b])continue;const k=[ns[a],ns[b]].sort().join('||');edges[k]=(edges[k]||0)+1}});
   const keep=new Set(Object.values(nodes).sort((a,b)=>b.v-a.v).slice(0,55).filter(n=>n.v>=2||n.t!=='ent').map(n=>n.name));if(keep.size<4)return none('c_g','El grafo aparece cuando hay entidades repetidas');
-  const C={ent:'#8b93a5',supply:'#4cc38a',demand:'#5aa9ff',external:'#b98cff'},cats=[['ent','Entidad'],['supply','Factor de oferta'],['demand','Factor de demanda'],['external','Factor externo']];
+  const C={ent:'#8b93a5',supply:'#4cc38a',demand:'#5aa9ff',expectations:'#f5a524',external:'#b98cff'},cats=[['ent','Entidad'],['supply','Factor de oferta'],['demand','Factor de demanda'],['expectations','Expectativa o promoción'],['external','Factor externo']];
   const g=mk('c_g');g.setOption({backgroundColor:'transparent',tooltip:{backgroundColor:'#161a22',borderColor:'#232936',textStyle:{color:'#e8ebf1',fontSize:12},formatter:p=>p.dataType==='edge'?`${esc(p.data.source)} ↔ ${esc(p.data.target)}<br>co-ocurrencia en ${p.data.value} piezas`:`${esc(p.name)}<br>${p.value} piezas`},
     legend:{top:0,left:0,textStyle:{color:'#8b93a5',fontSize:11},data:cats.map(c=>c[1])},
     series:[{type:'graph',layout:'force',roam:true,draggable:true,top:30,force:{repulsion:170,edgeLength:[50,130],gravity:.08},categories:cats.map(c=>({name:c[1],itemStyle:{color:C[c[0]]}})),
@@ -206,7 +220,8 @@ function drawGraph(){const R=rel().filter(i=>i.relevance>=2||i.relevance==null),
       links:Object.entries(edges).map(([k,v])=>{const[s,t]=k.split('||');return{source:s,target:t,value:v,lineStyle:{width:Math.min(5,.6+v*.7)}}}).filter(l=>keep.has(l.source)&&keep.has(l.target))}]});
   g.on('click',p=>{if(p.dataType!=='node')return;flt.q=p.name;$('#f_q').value=p.name;drawEv();$('#evcard').scrollIntoView({behavior:'smooth'})})}
 
-const KN={fact:'hecho',claim:'declaración',inference:'inferencia',rumor:'rumor',prediction:'predicción',unclear:'incierto'},FN={supply:'oferta',demand:'demanda',external:'externo'},SN={positive:'positivo',negative:'negativo',neutral:'neutral',mixed:'mixto',undetermined:'indeterminado'};
+const KN={fact:'hecho reportado',promotion:'promoción',claim:'declaración',inference:'inferencia',rumor:'rumor',prediction:'predicción',unclear:'incierto'},FN={supply:'oferta',demand:'demanda',expectations:'expectativas',external:'externo'},SN={positive:'positivo',negative:'negativo',neutral:'neutral',mixed:'mixto',undetermined:'indeterminado'};
+const SP={seller:'vendedor',buyer:'comprador',company:'empresa',authority:'autoridad',media:'medio',analyst:'analista',community:'comunidad'};
 function drawEv(){let R=rel();const q=flt.q.toLowerCase();
   if(flt.hyp){const ids=new Set(D.ev.filter(e=>e.hypothesis_id===flt.hyp.id&&e.stance===flt.hyp.stance).map(e=>e.content_item_id));R=R.filter(i=>ids.has(i.id))}
   if(flt.force)R=R.filter(i=>i.force===flt.force);if(flt.factor)R=R.filter(i=>i.factor===flt.factor);if(flt.kind)R=R.filter(i=>i.evidence_kind===flt.kind);if(flt.sent)R=R.filter(i=>i.sentiment===flt.sent);
@@ -217,11 +232,13 @@ function drawEv(){let R=rel();const q=flt.q.toLowerCase();
    <td><a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.title)} ↗</a><div style="color:var(--dim);font-size:11.5px">${esc(i.domain||'')} · vía ${esc(i.connector)}${(i.entities||[]).length?' · '+i.entities.map(esc).join(', '):''}</div></td>
    <td>${i.evidence_kind?`<span class="pill ${i.evidence_kind}">${KN[i.evidence_kind]||esc(i.evidence_kind)}</span>`:'<span class="pill">…</span>'}</td>
    <td>${FN[i.force]?`<span class="pill ${i.force}">${FN[i.force]}</span> `:''}${esc(i.factor||'')}</td>
-   <td>${i.sentiment&&i.sentiment!=='undetermined'?`<span class="pill ${i.sentiment}">${SN[i.sentiment]}</span> `:''}${esc(i.aspect||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Sin piezas con estos filtros</td></tr>'}
+   <td>${i.sentiment&&i.sentiment!=='undetermined'?`<span class="pill ${i.sentiment}">${SN[i.sentiment]}</span> `:''}${esc(i.aspect||'')}${SP[i.speaker]?`<div style="color:var(--dim);font-size:11.5px">habla: ${SP[i.speaker]}</div>`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Sin piezas con estos filtros</td></tr>'}
 
 function drawSrc(){const con={};D.items.forEach(i=>con[i.connector]=(con[i.connector]||0)+1);
-  const CM={gdelt:['GDELT DOC 2.0','Noticias en línea de 65+ idiomas. Mide cobertura, no opinión.'],googlenews:['Google News RSS','Titulares, fuente y fecha; se enlaza al original. Uso personal: cambiar por Firecrawl antes de un uso comercial.'],hackernews:['Hacker News (Algolia API)','Conversación de la comunidad técnica. No representa al público general.'],firecrawl:['Firecrawl Search','Búsqueda web.']};
-  $('#srcs').innerHTML=Object.entries(con).map(([k,n])=>`<div class="src"><b>${esc(CM[k]?.[0]||k)}</b> · ${n} piezas<em>${esc(CM[k]?.[1]||'')}</em></div>`).join('')+
+  const CM={gdelt:['GDELT DOC 2.0','Noticias en línea de 65+ idiomas. Mide cobertura, no opinión.'],googlenews:['Google News RSS','Fuente secundaria: titulares, medio y fecha; se enlaza al original. Uso personal: cambiar por Firecrawl antes de un uso comercial.'],hackernews:['Hacker News (Algolia API)','Conversación de la comunidad técnica. No representa al público general.'],firecrawl:['Firecrawl Search','Búsqueda web. Sin fecha de publicación: estas piezas no entran en las tendencias.']};
+  const lr=D.runs.find(x=>x.finished_at),CF={gdelt:'GDELT (noticias globales): límite de consultas desde esta red',gdelt_timeline:'GDELT volumen diario: límite de consultas',firecrawl:'Firecrawl: una búsqueda no respondió',googlenews:'Google News: una búsqueda no respondió',hackernews:'Hacker News no respondió',coingecko:'CoinGecko no respondió',wikipedia:'Wikipedia: el artículo pedido no tiene datos',worldbank:'Banco Mundial: indicador sin datos',store:'Error al guardar',classify:'Un lote no se pudo clasificar',synthesis:'La síntesis falló',normalize:'Normalización de categorías falló'};
+  const fails=(lr?.errors||[]).map(e=>`<div class="src"><b class="warn">✗ ${esc(CF[e.step.split(':')[0]]||e.step)}</b>${e.step.includes(':')?' · «'+esc(e.step.split(':').slice(1).join(':'))+'»':''}<em>Esta fuente falta en la última corrida. Detalle técnico: ${esc(e.error)}</em></div>`).join('');
+  $('#srcs').innerHTML=(fails?`<div class="k" style="margin:4px 0">Fuentes ausentes en la última corrida</div>${fails}<div class="k" style="margin:12px 0 4px">Fuentes operativas</div>`:'')+Object.entries(con).map(([k,n])=>`<div class="src"><b>${esc(CM[k]?.[0]||k)}</b> · ${n} piezas<em>${esc(CM[k]?.[1]||'')}</em></div>`).join('')+
    D.inds.map(i=>`<div class="src"><b>${esc(i.name)}</b> · <a href="${esc(i.source_url||'#')}" target="_blank" rel="noopener noreferrer">${esc(i.source)} ↗</a> · ${esc(i.unit)} · ${esc(i.frequency)} · ${(D.obs[i.id]||[]).length} observaciones<em>Cobertura: ${esc(i.coverage||'—')} · Método: ${esc(i.methodology||'—')} · Límite: ${esc(i.limitations||'—')}</em></div>`).join('')||'<div class="empty">—</div>'}
 
 // Realtime: knowledge arrives while the engine works
