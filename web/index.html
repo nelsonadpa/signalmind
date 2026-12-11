@@ -101,10 +101,14 @@ html,body{font-size:15px}h1{font-size:30px}
 .gapi{border-top:1px solid var(--line);padding:10px 0;font-size:13.5px}.gapi:first-child{border-top:0;padding-top:0}.gapi p{margin:0 0 6px;font-size:14.5px}.gf{color:#c9cfdb}.gs{display:inline-block;margin:6px 10px 0 0;color:var(--acc);font-size:12.5px;text-decoration:none}.gm{color:var(--dim);font-size:11.5px;margin-top:4px}
 .chsel{font-size:13px;color:var(--mut);margin-bottom:8px}.chsel select{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:4px 8px;font:12.5px var(--sans)}.chans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.chans div{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px}.chans b{display:block;font-size:11.5px;color:var(--acc);margin-bottom:4px}
 .evbox{border:1px solid #39435a;background:var(--panel2);border-radius:10px;padding:12px 14px;margin-top:10px}.evbox>b{display:block;font-size:12px;color:var(--acc);margin-bottom:4px}.evbox a{font-size:15px;font-weight:600;text-decoration:none}.evnum{display:flex;gap:22px;flex-wrap:wrap;margin:10px 0 2px}.evnum span{font-size:11.5px;color:var(--mut)}.evnum b{display:block;font:600 15px var(--mono);color:var(--ink)}
+.xhero h1{font-size:36px;margin:8px 0 6px}.xhero p{color:var(--mut);max-width:760px;margin:0 0 16px;font-size:15.5px}.xsec{margin:22px 0 0;font:600 17px var(--sans);color:var(--mut)}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:12px}.xcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:9px;transition:.15s}.xcard:hover{border-color:var(--acc);transform:translateY(-2px)}
+.xtop{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--acc);font-weight:600;gap:8px}.xstar{background:none;border:1px solid var(--line);color:var(--mut);border-radius:20px;padding:2px 10px;font-size:11.5px;white-space:nowrap}.xstar.on{color:var(--acc);border-color:var(--acc)}
+.xcard h3{margin:0;font-size:17px;line-height:1.3}.xcard p{margin:0;font-size:13.5px;color:#c9cfdb;flex:1}.xcard p.dim{color:var(--dim)}.xsp small{color:var(--dim);font-size:11px}.xbot{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--mut);font-weight:600;border-top:1px solid var(--line);padding-top:9px}
 </style>
 </head>
 <body>
-<div class="top"><div class="logo">SIGNAL<b>MIND</b></div><div class="tag">Entendé las fuerzas que dan forma al mañana.</div>
+<div class="top"><div class="logo" id="home" style="cursor:pointer">SIGNAL<b>MIND</b></div><div class="tag">Entendé las fuerzas que dan forma al mañana.</div>
 <div class="live"><span class="dot" id="dot"></span><span id="livet">conectando</span></div><button id="aboutbtn">Sobre SignalMind</button></div>
 <div id="about"><button id="aboutx" aria-label="Close">✕</button><div class="ab"><div class="ab-logo">SIGNAL<b>MIND</b></div><div class="ab-tag">Entendé las fuerzas que dan forma al mañana.</div>
 <div class="ab-two"><div><h4>El problema</h4><p>Hay información por todos lados.<br>Entenderla es otra cosa.</p></div><div><h4>La solución</h4><p class="sm">Hacé cualquier pregunta sobre un mercado o fenómeno que está cambiando. SignalMind descubre señales, conecta evidencia, cuestiona supuestos y construye una inteligencia que crece con el tiempo.</p></div></div>
@@ -118,7 +122,7 @@ html,body{font-size:15px}h1{font-size:30px}
   <form id="ask"><textarea id="q" placeholder="¿Qué querés entender? Escribí tu pregunta y para qué la necesitás: comprender, decidir, buscar una oportunidad o comprobar una idea." maxlength="300" required></textarea>
   <button class="btn" id="go">Investigar →</button></form>
   <div class="ex" id="ex"></div></div>
-  <div><div class="k" style="margin-bottom:8px">Explorar investigaciones</div><div id="lenses"><div class="empty">Sin lenses todavía</div></div></div>
+  <div><button class="rerun" id="goex" style="width:100%;margin-bottom:10px;padding:7px">▦ Explorar todas las investigaciones</button><div id="lenses"><div class="empty">Sin lenses todavía</div></div></div>
   <div class="note" style="margin-top:auto">Los números vienen de fuentes públicas y de Postgres. El modelo de lenguaje solo etiqueta texto. Las publicaciones recopiladas no son una encuesta representativa.</div>
 </aside>
 <main id="main"><div class="empty" style="padding-top:120px">Elegí un lens o escribí una pregunta.</div></main>
@@ -132,10 +136,10 @@ $('#ex').onclick=e=>{const b=e.target.closest('button');if(b){$('#q').value=b.da
 let lenses=[],cur=null,D={items:[],inds:[],obs:{},hyps:[],ev:[],trend:[],runs:[]},flt={force:'',kind:'',sent:'',q:'',hyp:null,factor:''},selInd=null,per=90,charts={},fresh=new Set(),timer=null;
 const CAT={financial:'Mercados',real_estate:'Bienes raíces',commercial:'Negocios',technology:'Tecnología',social:'Sociedad',economic:'Economía'};
 const STL={queued:'en cola',planning:'estrategia',acquiring:'recopilando',classifying:'clasificando',ready:'listo',error:'error'};
-const fmt=n=>n==null?'—':Math.abs(n)>=1e9?(n/1e9).toFixed(2)+' B':Math.abs(n)>=1e6?(n/1e6).toFixed(2)+' M':Math.abs(n)>=1e4?Math.round(n).toLocaleString('en-US'):(+n).toLocaleString('en-US',{maximumFractionDigits:2});
+const fmt=n=>n==null?'—':n!==0&&Math.abs(n)<0.01?(+n).toPrecision(2):Math.abs(n)>=1e9?(n/1e9).toFixed(2)+' B':Math.abs(n)>=1e6?(n/1e6).toFixed(2)+' M':Math.abs(n)>=1e4?Math.round(n).toLocaleString('en-US'):(+n).toLocaleString('en-US',{maximumFractionDigits:2});
 const dt=s=>s?new Date(s).toLocaleDateString('es-SV',{day:'2-digit',month:'short',year:'2-digit'}):'s/f';
 
-async function loadLenses(){const{data}=await sb.from('lenses').select('*').order('created_at',{ascending:false});lenses=data||[];drawLenses();if(!cur&&lenses.length)pick((location.hash.slice(1)&&lenses.find(l=>l.id===location.hash.slice(1))||lenses.find(l=>l.id==='1056dcf2-9e61-47b8-808c-25179927974d'&&l.status==='ready')||lenses.find(l=>l.id==='098e6b2b-d3ca-4eb7-a513-88b727d39fa3')||[...lenses].reverse().find(l=>l.status==='ready')||lenses[0]).id)}
+async function loadLenses(){const{data}=await sb.from('lenses').select('*').order('created_at',{ascending:false});lenses=data||[];drawLenses();if(!cur&&lenses.length){const l=lenses.find(x=>x.id===location.hash.slice(1));l?pick(l.id):renderExplore()}loadSpark()}
 function drawLenses(){$('#lenses').innerHTML=lenses.length?lenses.map(l=>`<button class="lens ${cur===l.id?'sel':''}" data-id="${l.id}"><em class="cat">${esc(CAT[l.plan?.scope?.phenomenon_type]||'Investigación')}${l.plan?.scope?.geography?' · '+esc(l.plan.scope.geography):''}</em>${esc(l.question)}${l.premise?.verdict&&PV[l.premise.verdict]?`<span class="vd" style="color:${PV[l.premise.verdict][1]}">${PV[l.premise.verdict][0]}</span>`:''}<small><span class="st ${l.status}">● ${STL[l.status]||l.status}</span><span>${dt(l.last_run_at||l.created_at)}</span></small></button>`).join(''):'<div class="empty">Sin lenses todavía</div>'}
 $('#lenses').onclick=e=>{const b=e.target.closest('.lens');if(b)pick(b.dataset.id)};
 $('#ask').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim();if(q.length<8)return;$('#go').disabled=true;
@@ -143,7 +147,7 @@ $('#ask').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim();if(
   if(error){alertMsg(error.message);return}$('#q').value='';lenses.unshift(data);pick(data.id)};
 function alertMsg(m){$('#livet').textContent=m.slice(0,60)}
 
-async function pick(id){cur=id;location.hash=id;flt={force:'',kind:'',sent:'',q:'',hyp:null,factor:''};selInd=null;{const pd=lenses.find(l=>l.id===id)?.plan?.scope?.period_days;per=[7,30,90].includes(pd)?pd:90}drawLenses();await loadData();render()}
+async function pick(id){$('#main').onclick=null;cur=id;location.hash=id;flt={force:'',kind:'',sent:'',q:'',hyp:null,factor:''};selInd=null;{const pd=lenses.find(l=>l.id===id)?.plan?.scope?.period_days;per=[7,30,90].includes(pd)?pd:90}drawLenses();await loadData();render()}
 async function loadData(){const id=cur;
   const[a,b,c,t,r]=await Promise.all([sb.from('content_items').select('id,connector,measure,url,title,domain,language,country,published_at,acquired_at,relevance,evidence_kind,force,factor,sentiment,aspect,entities,speaker').eq('lens_id',id).order('published_at',{ascending:false,nullsFirst:false}).limit(1000),
     sb.from('indicators').select('*').eq('lens_id',id),sb.from('hypotheses').select('*').eq('lens_id',id).order('position'),sb.rpc('lens_trend',{p_lens:id}),sb.from('ingestion_runs').select('*').eq('lens_id',id).order('started_at',{ascending:false}).limit(5)]);
@@ -162,7 +166,7 @@ function render(){const L=lenses.find(l=>l.id===cur);if(!L)return;const R=rel(),
   const tot=D.trend.reduce((s,t)=>s+ +t.total,0),l7=D.trend.reduce((s,t)=>s+ +t.last_7d,0),p7=D.trend.reduce((s,t)=>s+ +t.prev_7d,0);
   const g=p7?Math.round(100*(l7-p7)/p7):null,doms=new Set(R.map(i=>i.domain)).size,facts=R.filter(i=>i.evidence_kind==='fact').length,lab=R.filter(i=>i.evidence_kind).length;
   $('#main').innerHTML=`<div class="hero"><b>Entendé qué está cambiando y qué fuerzas hay detrás.</b> <span>SignalMind no está hecho para darte la razón. Está hecho para ayudarte a descubrir qué es cierto.</span></div><div class="k">Investigación</div><h1>${esc(L.question)}</h1>
-  ${scopeHtml(L)}<div class="meta"><span>Creado ${dt(L.created_at)}</span><span>Última corrida ${L.last_run_at?new Date(L.last_run_at).toLocaleString('es-SV'):'—'}</span><span>${D.items.length} piezas guardadas</span>${changed()}${!busy?'<button class="rerun" id="rerun">↻ Volver a investigar</button>':''}</div>${premHtml(L)}
+  ${scopeHtml(L)}<div class="meta"><span>Creado ${dt(L.created_at)}</span><span>Última corrida ${L.last_run_at?new Date(L.last_run_at).toLocaleString('es-SV'):'—'}</span><span>${D.items.length} piezas guardadas</span>${changed()}${!busy?'<button class="rerun" id="rerun">↻ Volver a investigar</button>':''}<button class="rerun" id="folb">${follow.has(L.id)?'★ Siguiendo':'☆ Seguir'}</button><button class="rerun" id="share">Compartir</button></div>${premHtml(L)}
   <div class="prog" style="display:${busy?'block':'none'}">◐ ${esc(STL[L.status]||L.status).toUpperCase()} · ${esc(L.status_note||'Esperando al motor')}</div>
   <div class="kpis">
     <div class="kpi"><div class="k">Señales relevantes</div><div class="v">${R.length}</div><div class="s">títulos únicos, sin duplicados</div></div>
@@ -196,6 +200,8 @@ function render(){const L=lenses.find(l=>l.id===cur);if(!L)return;const R=rel(),
   $('#f_clear').onclick=()=>{flt={force:'',kind:'',sent:'',q:'',hyp:null,factor:''};['q','force','kind','sent'].forEach(k=>$('#f_'+k).value='');drawEv()};
   Object.values(charts).forEach(c=>c.dispose());charts={};
   $('#rerun')&&($('#rerun').onclick=async()=>{$('#rerun').disabled=true;$('#rerun').textContent='pedido…';const{data}=await sb.rpc('request_refresh',{p_lens:cur});if(data===false)$('#rerun').textContent='Esperá 2 minutos entre corridas'});
+  $('#share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('#share').textContent='Enlace copiado'}catch{$('#share').textContent=location.href}};
+  $('#folb').onclick=()=>{follow.has(cur)?follow.delete(cur):follow.add(cur);saveF();$('#folb').textContent=follow.has(cur)?'★ Siguiendo':'☆ Seguir'};
   drawGaps();drawChanged();drawMentions();drawInd();drawOverlay();drawForces();drawHyps();drawSent();drawGraph();drawEv();drawSrc()}
 
 const MT={divergence:'Divergencia de señales',factor:'Factor no considerado',contradiction:'Contradicción',opportunity:'Oportunidad por investigar',source:'Fuente que falta',question:'Pregunta siguiente'};
@@ -327,15 +333,28 @@ function drawSrc(){const con={};D.items.forEach(i=>con[i.connector]=(con[i.conne
    D.inds.map(i=>`<div class="src"><b>${esc(i.name)}</b> · <a href="${esc(i.source_url||'#')}" target="_blank" rel="noopener noreferrer">${esc(i.source)} ↗</a> · ${esc(i.unit)} · ${esc(i.frequency)} · ${(D.obs[i.id]||[]).length} observaciones<em>Cobertura: ${esc(i.coverage||'—')} · Método: ${esc(i.methodology||'—')} · Límite: ${esc(i.limitations||'—')}</em></div>`).join('')||'<div class="empty">—</div>'}
 
 // Realtime: knowledge arrives while the engine works
-function soon(){clearTimeout(timer);timer=setTimeout(async()=>{const y=scrollY;await loadData();render();scrollTo(0,y);setTimeout(()=>fresh.clear(),2500)},900)}
-sb.channel('sm').on('postgres_changes',{event:'*',schema:'public',table:'lenses'},p=>{const r=p.new;if(!r?.id)return;const i=lenses.findIndex(l=>l.id===r.id);if(i>=0)lenses[i]={...lenses[i],...r};else lenses.unshift(r);drawLenses();if(r.id===cur)soon()})
+function soon(){if(!cur)return renderExplore();clearTimeout(timer);timer=setTimeout(async()=>{const y=scrollY;await loadData();render();scrollTo(0,y);setTimeout(()=>fresh.clear(),2500)},900)}
+sb.channel('sm').on('postgres_changes',{event:'*',schema:'public',table:'lenses'},p=>{const r=p.new;if(!r?.id)return;const i=lenses.findIndex(l=>l.id===r.id);if(i>=0)lenses[i]={...lenses[i],...r};else lenses.unshift(r);drawLenses();if(!cur)renderExplore();if(r.id===cur)soon()})
  .on('postgres_changes',{event:'*',schema:'public',table:'content_items'},p=>{if(p.new?.lens_id===cur){if(p.eventType==='INSERT')fresh.add(p.new.id);soon()}})
  .on('postgres_changes',{event:'*',schema:'public',table:'indicators'},p=>{if(p.new?.lens_id===cur)soon()})
  .on('postgres_changes',{event:'*',schema:'public',table:'hypotheses'},p=>{if(p.new?.lens_id===cur)soon()})
  .on('postgres_changes',{event:'*',schema:'public',table:'gap_requests'},p=>{if(p.new?.lens_id===cur)soon()})
  .on('postgres_changes',{event:'INSERT',schema:'public',table:'lens_versions'},p=>{if(p.new?.lens_id===cur)soon()})
  .subscribe(s=>{const ok=s==='SUBSCRIBED';$('#dot').classList.toggle('on',ok);$('#livet').textContent=ok?'En vivo':'conectando'});
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='about')return $('#about').classList.add('on');if(h&&h!==cur&&lenses.find(l=>l.id===h))pick(h)});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='explorar'&&cur)return renderExplore();if(h==='about')return $('#about').classList.add('on');if(h&&h!==cur&&lenses.find(l=>l.id===h))pick(h)});
+let follow=new Set(JSON.parse(localStorage.getItem('sm_follow')||'[]')),xcat='',spark={};
+const saveF=()=>localStorage.setItem('sm_follow',JSON.stringify([...follow]));
+async function loadSpark(){const{data:ii}=await sb.from('indicators').select('id,lens_id,name').eq('measure','price');if(!ii?.length)return;
+  await Promise.all(ii.map(async i=>{const{data:o}=await sb.from('indicator_observations').select('value').eq('indicator_id',i.id).gte('observed_at',new Date(Date.now()-45*864e5).toISOString().slice(0,10)).order('observed_at');if(o?.length>3)spark[i.lens_id]={v:o.map(x=>+x.value),n:i.name}}));if(!cur)renderExplore()}
+function sparkSvg(v){const w=220,h=46,mn=Math.min(...v),mx=Math.max(...v),X=i=>i/(v.length-1)*w,Y=x=>h-3-(x-mn)/((mx-mn)||1)*(h-6),c=v.at(-1)>=v[0]?'#4cc38a':'#ff6b6b';return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="width:100%;height:46px;display:block"><polyline fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke" points="${v.map((x,i)=>X(i).toFixed(1)+','+Y(x).toFixed(1)).join(' ')}"/></svg>`}
+function renderExplore(){cur=null;if(location.hash!=='#about')history.replaceState(null,'','#explorar');drawLenses();Object.values(charts).forEach(c=>c.dispose());charts={};
+  const cats=[...new Set(lenses.map(l=>CAT[l.plan?.scope?.phenomenon_type]).filter(Boolean))],L=lenses.filter(l=>!xcat||CAT[l.plan?.scope?.phenomenon_type]===xcat);
+  const card=l=>{let j={};try{j=JSON.parse(l.summary)||{}}catch{}const sc=l.plan?.scope||{},pv=PV[l.premise?.verdict],sp=spark[l.id],busy=!['ready','error'].includes(l.status);
+    return `<div class="xcard" data-id="${l.id}"><div class="xtop"><span>${esc(CAT[sc.phenomenon_type]||'Investigación')}${sc.geography?' · '+esc(sc.geography):''}</span><button class="xstar ${follow.has(l.id)?'on':''}" data-fol="${l.id}">${follow.has(l.id)?'★ Siguiendo':'☆ Seguir'}</button></div><h3>${esc(l.question)}</h3>${j.happening?`<p>${esc(j.happening.length>170?j.happening.slice(0,168)+'…':j.happening)}</p>`:`<p class="dim">${busy?'Investigación en curso…':'Sin conclusión todavía'}</p>`}${sp?`<div class="xsp">${sparkSvg(sp.v)}<small>${esc(sp.n)} · últimos 45 días</small></div>`:''}<div class="xbot">${pv?`<span style="color:${pv[1]}">${pv[0]}</span>`:'<span></span>'}<span>${busy?'● en curso':'Actualizada '+dt(l.last_run_at||l.created_at)}</span></div></div>`};
+  const fl=L.filter(l=>follow.has(l.id)),rest=L.filter(l=>!follow.has(l.id));
+  $('#main').innerHTML=`<div class="xhero"><h1>¿Qué querés entender hoy?</h1><p>Cada tarjeta es una investigación viva: guarda su evidencia, sus explicaciones y sus versiones, y mejora cada vez que se actualiza. Abrí una, o escribí tu propia pregunta a la izquierda.</p></div><div class="tabs" id="xcats"><button class="${!xcat?'on':''}" data-c="">Todas</button>${cats.map(c=>`<button class="${xcat===c?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>${fl.length?`<div class="xsec">Preguntas que seguís</div><div class="xgrid">${fl.map(card).join('')}</div>`:''}<div class="xsec">${fl.length?'Otras investigaciones':'Investigaciones recientes'}</div><div class="xgrid">${rest.map(card).join('')||'<div class="empty">Sin investigaciones en esta categoría</div>'}</div>`;
+  $('#main').onclick=e=>{const f=e.target.closest('[data-fol]');if(f){follow.has(f.dataset.fol)?follow.delete(f.dataset.fol):follow.add(f.dataset.fol);saveF();return renderExplore()}const c=e.target.closest('[data-c]');if(c){xcat=c.dataset.c;return renderExplore()}const x=e.target.closest('.xcard');if(x)pick(x.dataset.id)}}
+$('#goex').onclick=$('#home').onclick=()=>renderExplore();
 function closeAbout(){$('#about').classList.remove('on');$('#abaudio').pause()}
 {const au=$('#abaudio'),bt=$('#abplay');bt.onclick=()=>{au.paused?au.play():au.pause()};au.onplay=()=>bt.textContent='❚❚ Pausar';au.onpause=au.onended=()=>bt.textContent='▶ Escuchar la explicación';au.onerror=()=>{$('#abplaywrap').style.display='none'}}
 $('#aboutbtn').onclick=()=>$('#about').classList.add('on');$('#aboutx').onclick=closeAbout;addEventListener('keydown',e=>{if(e.key==='Escape')closeAbout()});

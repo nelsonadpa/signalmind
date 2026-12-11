@@ -290,7 +290,9 @@ Return JSON with:
   if (items.length) {
     const { data, error } = await db.from('content_items').upsert(items, { onConflict: 'lens_id,url_hash', ignoreDuplicates: false }).select('id, title, domain, connector, published_at, relevance, snippet');
     if (error) errors.push({ step: 'store', error: error.message }); stored = data || [];
-    if (incremental) stored = stored.filter((x) => x.relevance == null);   // classify only what is new
+  }
+  if (incremental) {   // classify only what is new: this run's items and items brought by gap investigations
+    stored = (await db.from('content_items').select('id, title, domain, connector, published_at, relevance, snippet').eq('lens_id', lens.id).is('relevance', null).limit(225)).data || [];
   }
 
   // 3-6. Classification + Evidence + Market Forces + Contrarian (labels only)
